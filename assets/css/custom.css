@@ -1,0 +1,44 @@
+/* Custom styles for LocalRun Docus theme */
+
+/* Match landing page primary blue color */
+:root {
+    --color-primary-50: #eff6ff;
+    --color-primary-100: #dbeafe;
+    --color-primary-200: #bfdbfe;
+    --color-primary-300: #93c5fd;
+    --color-primary-400: #60a5fa;
+    --color-primary-500: #3b82f6;
+    --color-primary-600: #2563eb;
+    --color-primary-700: #1d4ed8;
+    --color-primary-800: #1e40af;
+    --color-primary-900: #1e3a8a;
+}
+
+/* Header styling to match landing */
+header {
+    backdrop-filter: blur(8px);
+}
+
+@font-face {
+    font-family: 'terminal';
+    src: url('@/assets/fonts/Lekton-Regular.ttf') format('opentype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Silkscreen';
+    src: url('@/assets/fonts/Silkscreen-Regular.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+
+
+.localrun-font {
+    font-family: 'Silkscreen', cursive;
+}
+
+.terminal-font {
+    font-family: 'terminal', monospace;
+}

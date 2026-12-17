@@ -29,7 +29,7 @@ FROM node:22-alpine AS frontend-builder
 WORKDIR /app/frontend
 
 # Install pnpm
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN corepack enable
 
 # Copy frontend package files
 COPY apps/frontend/package.json apps/frontend/pnpm-lock.yaml ./

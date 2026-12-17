@@ -51,5 +51,6 @@
     "concurrently": "^9.2.1",
     "express": "^5.2.1",
     "http-proxy-middleware": "^3.0.5"
-  }
+  },
+  "packageManager": "pnpm@9.15.0"
 }

@@ -3,6 +3,8 @@ export
 
 IMAGE := ghcr.io/localrunapp/portal
 VERSION ?= latest
+BACKEND_PORT ?= 8000
+FRONTEND_PORT ?= 3006
 
 .PHONY: help
 help: ## Show available targets
@@ -14,10 +16,10 @@ install: ## Install backend and frontend dependencies
 	cd apps/frontend && pnpm install
 
 .PHONY: dev
-dev: install ## Run backend (:8000) and frontend (:3006) with hot reload
+dev: install ## Run backend and frontend with hot reload (BACKEND_PORT=8000 FRONTEND_PORT=3006)
 	@trap 'kill 0' INT TERM; \
-	(cd apps/backend && uv run python main.py) & \
-	(cd apps/frontend && pnpm dev --port 3006) & \
+	(cd apps/backend && APP_PORT=$(BACKEND_PORT) uv run python main.py) & \
+	(cd apps/frontend && BACKEND_INTERNAL_URL=http://localhost:$(BACKEND_PORT) pnpm dev --port $(FRONTEND_PORT)) & \
 	wait
 
 .PHONY: test

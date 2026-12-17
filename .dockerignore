@@ -52,20 +52,21 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # Frontend specific
-frontend/.output/
-frontend/node_modules/
-frontend/.nuxt/
-frontend/dist/
-frontend/.cache/
-frontend/node-compile-cache/
+apps/frontend/.output/
+apps/frontend/node_modules/
+apps/frontend/.nuxt/
+apps/frontend/.cache/
 
 # Backend specific
-backend/storage/
-backend/database/*.db
-backend/database/*.db-*
-backend/.pytest_cache/
-backend/htmlcov/
-backend/__pycache__/
+apps/backend/storage/
+apps/backend/database/*.db
+apps/backend/database/*.db-*
+apps/backend/.venv/
+
+# Other apps (not part of the portal image)
+apps/cli/
+apps/tunnel-agent/
+apps/website/
 
 # Docker
 Dockerfile.dev

@@ -34,13 +34,13 @@ WORKDIR /app/frontend
 RUN corepack enable && corepack prepare pnpm@latest --activate
 
 # Copy frontend package files
-COPY frontend/package.json frontend/pnpm-lock.yaml ./
+COPY apps/frontend/package.json apps/frontend/pnpm-lock.yaml ./
 
 # Install dependencies
 RUN pnpm install --frozen-lockfile
 
 # Copy frontend source
-COPY frontend/ ./
+COPY apps/frontend/ ./
 
 # Build frontend for production
 RUN pnpm run build
@@ -83,7 +83,7 @@ COPY --from=backend-builder /usr/local/lib/python3.11/site-packages /usr/local/l
 COPY --from=backend-builder /usr/local/bin /usr/local/bin
 
 # Copy backend application
-COPY backend/ ./backend/
+COPY apps/backend/ ./backend/
 
 COPY --from=frontend-builder /app/frontend/.output ./frontend/.output
 
@@ -93,9 +93,9 @@ RUN mkdir -p /data/localrun/storage /data/localrun/cloudflared /data/localrun/lo
     && find /app/backend -type d -name "__pycache__" -delete
 
 # Copy build files
-COPY build/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
-COPY build/entrypoint.sh /entrypoint.sh
-COPY build/healthcheck.sh /healthcheck.sh
+COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY docker/entrypoint.sh /entrypoint.sh
+COPY docker/healthcheck.sh /healthcheck.sh
 
 RUN chmod +x /entrypoint.sh /healthcheck.sh
 

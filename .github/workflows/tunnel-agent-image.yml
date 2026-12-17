@@ -1,8 +1,8 @@
 name: Build and Publish Docker Images
 
 on:
-  release:
-    types: [published]
+  push:
+    tags: ['tunnel-agent-v*']
   workflow_dispatch:
 
 env:
@@ -45,17 +45,15 @@ jobs:
         with:
           images: ${{ env.IMAGE_PREFIX }}/${{ matrix.provider }}
           tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}}
+            type=match,pattern=tunnel-agent-v(\d+\.\d+\.\d+),group=1
             type=raw,value=latest
 
       - name: Build and push Docker image
         id: build
         uses: docker/build-push-action@v5
         with:
-          context: .
-          file: ./providers/${{ matrix.provider }}/Dockerfile
+          context: apps/tunnel-agent
+          file: apps/tunnel-agent/providers/${{ matrix.provider }}/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}

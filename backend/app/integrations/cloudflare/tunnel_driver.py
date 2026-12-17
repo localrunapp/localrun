@@ -246,30 +246,29 @@ class CloudflaredHTTPDriver(AbstractTunnelDriver):
                 logger.warning(f"Error cleaning up existing Cloudflare container: {e}")
 
             # Preparar variables de entorno para tunnel-agent
+            backend_url = f"http://host.docker.internal:{settings.app_port}"
+            
             environment = {
                 "TUNNEL_PORT": str(port),
                 "TARGET_HOST": host,  # Use processed host (localhost -> host.docker.internal, or actual IP)
                 "TUNNEL_ID": f"cloudflare-{port}",
+                "SERVICE_ID": service_id,
+                "PROVIDER": "cloudflare",
+                # Metrics configuration - always enabled
+                "METRICS_ENABLED": "true",
+                "METRICS_INTERVAL": "10",  # 10 seconds
+                "BACKEND_URL": backend_url,
+                "API_URL": f"{backend_url}/api",
             }
             
-            # Agregar métricas si están habilitadas (usar getattr para campos opcionales)
-            enable_analytics = getattr(config, 'enable_analytics', False) if config else False
-            backend_url = getattr(config, 'backend_url', None) if config else None
-            
-            if enable_analytics and backend_url:
-                environment["BACKEND_URL"] = backend_url
-                environment["METRICS_INTERVAL"] = "10"
-            
-            # Agregar configuración de healthcheck
+            # Agregar configuración de healthcheck si está disponible
             if config:
                 environment["HEALTHCHECK_ENABLED"] = str(config.healthcheck_enabled).lower()
                 environment["HEALTHCHECK_PATH"] = config.healthcheck_path
                 environment["HEALTHCHECK_TIMEOUT"] = str(config.healthcheck_timeout)
                 environment["HEALTHCHECK_EXPECTED_STATUS"] = str(config.healthcheck_expected_status)
-                environment["HEALTHCHECK_INTERVAL"] = "30"  # Fixed: 30 seconds
-                environment["HEALTHCHECK_RETRIES"] = "3"    # Fixed: 3 retries
-                environment["BACKEND_URL"] = f"http://host.docker.internal:{settings.app_port}"
-                environment["SERVICE_ID"] = service_id
+                environment["HEALTHCHECK_INTERVAL"] = "30"  # 30 seconds
+                environment["HEALTHCHECK_RETRIES"] = "3"    # 3 retries
 
             container = docker_client.containers.run(
                 "ghcr.io/localrunapp/cloudflared:latest",

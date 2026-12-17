@@ -7,7 +7,7 @@ import * as icons from "@tabler/icons-vue";
 import { IconServer } from "@tabler/icons-vue";
 import ServerRegistrationModal from "@/components/ServerRegistrationModal.vue";
 import CliInstallModal from "@/components/CliInstallModal.vue";
-import ScanServicesModal from "@/components/Server/ScanServicesModal.vue"; // NEW import
+import ScanServicesModal from "@/components/Server/ScanServicesModal.vue";
 import MultiServerChart from "@/components/MultiServerChart.vue";
 import ServerTableItem from "@/components/Server/TableItem.vue";
 
@@ -185,14 +185,14 @@ const openScanModal = (server) => {
         <template #actions>
           <button
             @click="isModalOpen = true"
-            class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 "
+            class="flex items-center gap-2 px-3 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700"
           >
             <icons.IconPlus class="w-4 h-4" />
             New
           </button>
           <button
             @click="refreshAll"
-            class="p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 "
+            class="p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
           >
             <icons.IconRefresh
               class="w-5 h-5"
@@ -203,184 +203,111 @@ const openScanModal = (server) => {
       </PageHeader>
     </template>
 
-    <!-- Two Column Layout -->
-    <div class="grid lg:grid-cols-12 min-h-screen">
-      <!-- Main Table (Left) -->
-      <div class="col-span-12 2xl:col-span-8 border-r border-gray-200 dark:border-gray-700">
-        <div class="flex flex-col">
-          <div class="overflow-x-auto">
-            <div class="min-w-full inline-block align-middle">
-              <!-- Table -->
-              <table
-                class="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
-              >
-                <thead class="bg-white dark:bg-gray-800">
-                  <tr>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
-                    >
-                      Name
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
-                    >
-                      Hardware Stats
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
-                    >
-                      CLI Agent
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
-                    >
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody
-                  class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800"
-                >
-                  <tr v-if="loading && servers.length === 0">
-                    <td
-                      colspan="4"
-                      class="px-6 py-4 text-center text-sm text-gray-500 dark:text-gray-400"
-                    >
-                      Loading servers...
-                    </td>
-                  </tr>
-                  <tr v-else-if="servers.length === 0">
-                    <td
-                      colspan="4"
-                      class="px-6 py-4 text-center text-sm text-gray-500 dark:text-gray-400"
-                    >
-                      No servers found.
-                    </td>
-                  </tr>
-                  <ServerTableItem
-                    v-else
-                    v-for="server in servers"
-                    :key="server.id"
-                    :server="server"
-                    :formatted-host="formatHost(server)"
-                    @install="openCliModal"
-                    @scan="openScanModal(server)"
-                    @review="
-                      () => {
-                        /* Implement review logic later */
-                      }
-                    "
-                  />
-                </tbody>
-              </table>
+    <!-- GCP-style Layout: Charts on top, table below -->
+    <div class="space-y-0">
+      <!-- Metrics Charts Section -->
+      <div
+        v-if="loadingHistory"
+        class="bg-white dark:bg-gray-800"
+      >
+        <div class="flex items-center justify-center h-[200px]">
+          <div class="text-sm text-gray-500 dark:text-gray-400">
+            Loading charts...
+          </div>
+        </div>
+      </div>
+
+      <div
+        v-else-if="serversHistoricalData.length === 0"
+        class="bg-white dark:bg-gray-800"
+      >
+        <div class="flex items-center justify-center h-[200px]">
+          <div class="text-center">
+            <div class="text-sm text-gray-500 dark:text-gray-400 mb-2">
+              No historical data available
+            </div>
+            <div class="text-xs text-gray-400 dark:text-gray-500 mb-2">
+              Connected servers: {{ aggregatedMetrics.connectedServers }} |
+              Total servers: {{ aggregatedMetrics.totalServers }}
+            </div>
+            <div class="text-xs text-gray-400 dark:text-gray-500">
+              {{
+                loadingHistory
+                  ? "Loading..."
+                  : "Connect servers with CLI-agent to see metrics"
+              }}
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Metrics Sidebar (Right) -->
-      <div class="hidden 2xl:block 2xl:col-span-4 space-y-4">
-        <!-- Historical Metrics Charts -->
-        <div
-          v-if="loadingHistory"
-          class="bg-white border border-gray-200 rounded-lg p-4 dark:bg-gray-800 dark:border-gray-700"
-        >
-          <div class="flex items-center justify-center h-[200px]">
-            <div class="text-sm text-gray-500 dark:text-gray-400">
-              Loading charts...
-            </div>
-          </div>
-        </div>
-
-        <div
-          v-else-if="serversHistoricalData.length === 0"
-          class="bg-white border-b border-gray-200 p-4 dark:bg-gray-800 dark:border-gray-700"
-        >
-          <div class="flex items-center justify-center h-[200px]">
-            <div class="text-center">
-              <div class="text-sm text-gray-500 dark:text-gray-400 mb-2">
-                No historical data available
-              </div>
-              <div class="text-xs text-gray-400 dark:text-gray-500 mb-2">
-                Connected servers: {{ aggregatedMetrics.connectedServers }} |
-                Total servers: {{ aggregatedMetrics.totalServers }}
-              </div>
-              <div class="text-xs text-gray-400 dark:text-gray-500">
-                {{
-                  loadingHistory
-                    ? "Loading..."
-                    : "Connect servers with CLI-agent to see metrics"
-                }}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <template v-else>
-          <!-- All Charts in One Card -->
-          <div class="h-full">
-            <!-- Time Range Filter -->
-            <div class="p-2 border-b border-gray-200 dark:border-gray-700">
-              <div class="flex items-center gap-3">
-                <label
-                  for="time-range"
-                  class="text-sm text-gray-700 dark:text-gray-300"
+      <!-- Charts Grid (CPU and Memory only) -->
+      <template v-else>
+        <div class="bg-white dark:bg-gray-800">
+          <!-- Compact Time Range Filter Header -->
+          <div
+            class="px-6 py-2.5 flex items-center justify-between border-b border-gray-200 dark:border-gray-700"
+          >
+            <h2 class="text-sm font-medium text-gray-900 dark:text-white">
+              Performance Metrics
+            </h2>
+            <div class="flex items-center gap-2">
+              <label
+                for="time-range"
+                class="text-xs text-gray-600 dark:text-gray-400"
+              >
+                Range:
+              </label>
+              <div class="relative">
+                <select
+                  id="time-range"
+                  v-model="selectedTimeRange"
+                  @change="fetchHistoricalMetrics"
+                  :disabled="loadingHistory"
+                  class="py-1 px-2 pe-8 block w-full border-gray-200 rounded text-xs focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-gray-900 dark:border-gray-700 dark:text-gray-400"
                 >
-                  Time Range:
-                </label>
-                <div class="relative">
-                  <select
-                    id="time-range"
-                    v-model="selectedTimeRange"
-                    @change="fetchHistoricalMetrics"
-                    :disabled="loadingHistory"
-                    class="py-0.5 px-2 pe-12 block w-full border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-gray-900 dark:border-gray-700 dark:text-gray-400 dark:placeholder-gray-500 dark:focus:ring-gray-600"
+                  <option :value="0.25">15 min</option>
+                  <option :value="1">1 hour</option>
+                  <option :value="6">6 hours</option>
+                  <option :value="24">1 day</option>
+                  <option :value="168">7 days</option>
+                  <option :value="336">2 weeks</option>
+                </select>
+                <div
+                  v-if="loadingHistory"
+                  class="absolute inset-y-0 end-0 flex items-center pe-2 pointer-events-none"
+                >
+                  <svg
+                    class="animate-spin h-3 w-3 text-blue-600"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
                   >
-                    <option :value="0.25">15 minutos</option>
-                    <option :value="1">1 hora</option>
-                    <option :value="6">6 horas</option>
-                    <option :value="24">1 día</option>
-                    <option :value="168">7 días</option>
-                    <option :value="336">2 semanas</option>
-                  </select>
-                  <!-- Loading Spinner -->
-                  <div
-                    v-if="loadingHistory"
-                    class="absolute inset-y-0 end-0 flex items-center pe-3 pointer-events-none"
-                  >
-                    <svg
-                      class="animate-spin h-4 w-4 text-blue-600"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
-                      <circle
-                        class="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        stroke-width="4"
-                      ></circle>
-                      <path
-                        class="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      ></path>
-                    </svg>
-                  </div>
+                    <circle
+                      class="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      stroke-width="4"
+                    ></circle>
+                    <path
+                      class="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
+                  </svg>
                 </div>
               </div>
             </div>
+          </div>
 
+          <!-- Charts Grid - 2 columns -->
+          <div class="grid grid-cols-1 lg:grid-cols-2">
             <!-- CPU Chart -->
-            <div class="p-4">
+            <div class="p-4 lg:border-r border-gray-200 dark:border-gray-700">
               <h3
-                class="text-sm font-medium text-gray-800 dark:text-gray-200 mb-4"
+                class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-3"
               >
                 CPU Usage
               </h3>
@@ -392,13 +319,10 @@ const openScanModal = (server) => {
               />
             </div>
 
-            <!-- Divider -->
-            <div class="border-t border-gray-200 dark:border-gray-700"></div>
-
             <!-- Memory Chart -->
             <div class="p-4">
               <h3
-                class="text-sm font-medium text-gray-800 dark:text-gray-200 mb-4"
+                class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-3"
               >
                 Memory Usage
               </h3>
@@ -409,28 +333,78 @@ const openScanModal = (server) => {
                 :height="160"
               />
             </div>
-
-
-
-            <!-- Divider -->
-            <div class="border-t border-gray-200 dark:border-gray-700"></div>
-
-            <!-- IOPS Chart -->
-            <div class="p-4 border-b border-gray-200 dark:border-gray-700">
-              <h3
-                class="text-sm font-medium text-gray-800 dark:text-gray-200 mb-4"
-              >
-                High Performance I/O
-              </h3>
-              <MultiServerChart
-                :servers-data="serversHistoricalData"
-                metric="iops"
-                :show-card="false"
-                :height="160"
-              />
-            </div>
           </div>
-        </template>
+        </div>
+      </template>
+
+      <!-- Servers Table Section (No gap, directly attached) -->
+      <div class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+        <div class="overflow-x-auto">
+          <table
+            class="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
+          >
+            <thead class="bg-gray-50 dark:bg-gray-900/50">
+              <tr>
+                <th
+                  scope="col"
+                  class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
+                >
+                  Server
+                </th>
+                <th
+                  scope="col"
+                  class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
+                >
+                  Network IP
+                </th>
+                <th
+                  scope="col"
+                  class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
+                >
+                  CLI Agent
+                </th>
+                <th
+                  scope="col"
+                  class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
+                >
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+              <tr v-if="loading && servers.length === 0">
+                <td
+                  colspan="4"
+                  class="px-6 py-4 text-center text-sm text-gray-500 dark:text-gray-400"
+                >
+                  Loading servers...
+                </td>
+              </tr>
+              <tr v-else-if="servers.length === 0">
+                <td
+                  colspan="4"
+                  class="px-6 py-4 text-center text-sm text-gray-500 dark:text-gray-400"
+                >
+                  No servers found.
+                </td>
+              </tr>
+              <ServerTableItem
+                v-else
+                v-for="server in servers"
+                :key="server.id"
+                :server="server"
+                :formatted-host="formatHost(server)"
+                @install="openCliModal"
+                @scan="openScanModal(server)"
+                @review="
+                  () => {
+                    /* Implement review logic later */
+                  }
+                "
+              />
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 

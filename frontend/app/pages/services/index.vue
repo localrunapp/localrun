@@ -271,158 +271,159 @@ onMounted(() => {
       </PageHeader>
     </template>
 
-    <!-- Main Layout -->
-    <div class="grid lg:grid-cols-12 min-h-screen">
-      <div class="col-span-12 border-r border-gray-200 dark:border-gray-700">
-        <div class="flex flex-col">
-          <!-- Filters Toolbar (only show in table view) -->
+    <!-- Main Layout - Wrapper with conditional positioning -->
+    <div
+      :class="[
+        'relative flex flex-col',
+        viewMode === 'graph' ? 'h-full overflow-hidden' : '',
+      ]"
+    >
+      <!-- Filters Toolbar (only show in table view) -->
+      <div
+        v-if="viewMode === 'table'"
+        class="p-4 border-b border-gray-200 dark:border-gray-700 flex flex-wrap gap-4 items-center flex-shrink-0"
+      >
+        <!-- Search -->
+        <div class="relative flex-1 min-w-[200px]">
           <div
-            v-if="viewMode === 'table'"
-            class="p-4 border-b border-gray-200 dark:border-gray-700 flex flex-wrap gap-4 items-center"
+            class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none"
           >
-            <!-- Search -->
-            <div class="relative flex-1 min-w-[200px]">
-              <div
-                class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none"
-              >
-                <icons.IconSearch class="size-4 text-gray-400" />
-              </div>
-              <input
-                v-model="filters.search"
-                type="text"
-                placeholder="Search services..."
-                class="py-2 pl-10 pr-4 block w-full border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-slate-900 dark:border-gray-700 dark:text-gray-400"
-              />
-            </div>
-
-            <!-- Status Filter -->
-            <select
-              v-model="filters.status"
-              class="py-2 px-3 block w-40 border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-slate-900 dark:border-gray-700 dark:text-gray-400"
-            >
-              <option value="">All Status</option>
-              <option value="running">Running</option>
-              <option value="stopped">Stopped</option>
-            </select>
-
-            <!-- Protocol Filter -->
-            <select
-              v-model="filters.protocol"
-              class="py-2 px-3 block w-40 border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-slate-900 dark:border-gray-700 dark:text-gray-400"
-            >
-              <option value="">All Protocols</option>
-              <option value="http">HTTP</option>
-              <option value="tcp">TCP</option>
-            </select>
-
-            <!-- Provider Filter -->
-            <select
-              v-model="filters.provider"
-              :disabled="loadingProviders"
-              class="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <option value="">
-                {{
-                  loadingProviders ? "Loading providers..." : "All Providers"
-                }}
-              </option>
-              <option
-                v-for="provider in availableProviders"
-                :key="provider.key"
-                :value="provider.key"
-              >
-                {{ provider.name }}
-              </option>
-            </select>
+            <icons.IconSearch class="size-4 text-gray-400" />
           </div>
-
-          <!-- Table View -->
-          <div v-if="viewMode === 'table'" class="overflow-x-auto">
-            <div class="min-w-full inline-block align-middle">
-              <table
-                class="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
-              >
-                <thead class="bg-white dark:bg-gray-800">
-                  <tr>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
-                    >
-                      Service
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
-                    >
-                      Server:Port
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
-                    >
-                      Provider
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
-                    >
-                      Status
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
-                    >
-                      Metrics
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
-                    >
-                      Password
-                    </th>
-                    <th
-                      scope="col"
-                      class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
-                    >
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody
-                  class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800"
-                >
-                  <tr v-if="filteredServices.length === 0">
-                    <td
-                      colspan="7"
-                      class="px-6 py-4 text-center text-sm text-gray-500 dark:text-gray-400"
-                    >
-                      No services found.
-                    </td>
-                  </tr>
-                  <ServiceTableItem
-                    v-else
-                    v-for="service in filteredServices"
-                    :key="service.id"
-                    :service="service"
-                    :servers="servers"
-                    @start="startService"
-                    @stop="stopService"
-                    @delete="deleteService"
-                  />
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Graph View -->
-          <div v-else-if="viewMode === 'graph'" class="h-full">
-            <ServiceGraphView
-              :services="services"
-              :servers="servers"
-              :dns-records="dnsRecords"
-            />
-          </div>
+          <input
+            v-model="filters.search"
+            type="text"
+            placeholder="Search services..."
+            class="py-2 pl-10 pr-4 block w-full border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-slate-900 dark:border-gray-700 dark:text-gray-400"
+          />
         </div>
+
+        <!-- Status Filter -->
+        <select
+          v-model="filters.status"
+          class="py-2 px-3 block w-40 border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-slate-900 dark:border-gray-700 dark:text-gray-400"
+        >
+          <option value="">All Status</option>
+          <option value="running">Running</option>
+          <option value="stopped">Stopped</option>
+        </select>
+
+        <!-- Protocol Filter -->
+        <select
+          v-model="filters.protocol"
+          class="py-2 px-3 block w-40 border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-slate-900 dark:border-gray-700 dark:text-gray-400"
+        >
+          <option value="">All Protocols</option>
+          <option value="http">HTTP</option>
+          <option value="tcp">TCP</option>
+        </select>
+
+        <!-- Provider Filter -->
+        <select
+          v-model="filters.provider"
+          :disabled="loadingProviders"
+          class="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <option value="">
+            {{
+              loadingProviders ? "Loading providers..." : "All Providers"
+            }}
+          </option>
+          <option
+            v-for="provider in availableProviders"
+            :key="provider.key"
+            :value="provider.key"
+          >
+            {{ provider.name }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Table View -->
+      <div v-if="viewMode === 'table'" class="overflow-x-auto flex-1">
+        <div class="min-w-full inline-block align-middle">
+          <table
+            class="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
+          >
+            <thead class="bg-white dark:bg-gray-800">
+              <tr>
+                <th
+                  scope="col"
+                  class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
+                >
+                  Service
+                </th>
+                <th
+                  scope="col"
+                  class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
+                >
+                  Server:Port
+                </th>
+                <th
+                  scope="col"
+                  class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
+                >
+                  Provider
+                </th>
+                <th
+                  scope="col"
+                  class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
+                >
+                  Status
+                </th>
+                <th
+                  scope="col"
+                  class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
+                >
+                  Metrics
+                </th>
+                <th
+                  scope="col"
+                  class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
+                >
+                  Password
+                </th>
+                <th
+                  scope="col"
+                  class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase dark:text-gray-400"
+                >
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody
+              class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800"
+            >
+              <tr v-if="filteredServices.length === 0">
+                <td
+                  colspan="7"
+                  class="px-6 py-4 text-center text-sm text-gray-500 dark:text-gray-400"
+                >
+                  No services found.
+                </td>
+              </tr>
+              <ServiceTableItem
+                v-else
+                v-for="service in filteredServices"
+                :key="service.id"
+                :service="service"
+                :servers="servers"
+                @start="startService"
+                @stop="stopService"
+                @delete="deleteService"
+              />
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Graph View - fills remaining space -->
+      <div v-else-if="viewMode === 'graph'" class="absolute inset-0">
+        <ServiceGraphView
+          :services="services"
+          :servers="servers"
+          :dns-records="dnsRecords"
+        />
       </div>
     </div>
 

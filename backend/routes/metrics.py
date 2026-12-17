@@ -2,9 +2,9 @@
 Metrics Routes - Rutas para métricas de servidores y analytics
 """
 
-from typing import List
+from typing import List, Dict, Any
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 
 from app.controllers.metrics import metrics_controller
 from app.schemas.metrics import (
@@ -18,9 +18,85 @@ from app.schemas.metrics import (
     ServerTunnelAnalytics,
 )
 from core.auth import get_current_user
+from core.logger import setup_logger
+
+logger = setup_logger(__name__)
 
 # Create router
 router = APIRouter(prefix="/metrics", tags=["Metrics"])
+
+
+# ========== Tunnel Metrics Ingest (No Auth) ==========
+
+
+@router.post("/ingest")
+async def ingest_tunnel_metrics(request: Request):
+    """
+    Endpoint para recibir métricas de los tunnel agents.
+    
+    Este endpoint NO requiere autenticación ya que es usado por los contenedores
+    de túneles (cloudflare, ngrok, pinggy) para enviar sus métricas.
+    
+    Payload esperado:
+    ```json
+    {
+        "provider": "cloudflare",
+        "tunnel_id": "cloudflare-8000",
+        "tunnel_port": "8000",
+        "timestamp": 1640000000.0,
+        "metrics": {
+            "tunnel": {
+               "status": "running",
+                "uptime_seconds": 123.45
+            },
+            "requests": {
+                "total": 42,
+                "errors": 0
+            },
+            "bandwidth": {
+                "bytes_in": 1024,
+                "bytes_out": 2048
+            },
+            "container": {
+                "memory_usage_bytes": 12345678,
+                "memory_percent": 12.5,
+                "cpu_percent": 5.2
+            }
+        }
+    }
+    ```
+    """
+    try:
+        data = await request.json()
+        
+        # Log básico para debugging
+        provider = data.get("provider", "unknown")
+        tunnel_id = data.get("tunnel_id", "unknown")
+        tunnel_port = data.get("tunnel_port", "unknown")
+        
+        logger.debug(f"Received metrics from {provider} tunnel {tunnel_id} (port {tunnel_port})")
+        
+        # TODO: Almacenar métricas en base de datos o sistema de time-series
+        # Por ahora solo logueamos que se recibieron correctamente
+        metrics_data = data.get("metrics", {})
+        if metrics_data:
+            tunnel_metrics = metrics_data.get("tunnel", {})
+            requests_metrics = metrics_data.get("requests", {})
+            bandwidth_metrics = metrics_data.get("bandwidth", {})
+            
+            logger.info(
+                f"Tunnel {tunnel_id}: status={tunnel_metrics.get('status')}, "
+                f"requests={requests_metrics.get('total')}, "
+                f"bytes_in={bandwidth_metrics.get('bytes_in')}, "
+                f"bytes_out={bandwidth_metrics.get('bytes_out')}"
+            )
+        
+        return {"status": "ok", "message": "Metrics received"}
+        
+    except Exception as e:
+        logger.error(f"Error processing tunnel metrics: {e}")
+        return {"status": "error", "message": str(e)}
+
 
 
 # ========== Server Metrics Endpoints ==========

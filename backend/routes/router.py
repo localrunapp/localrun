@@ -62,7 +62,7 @@ router.include_router(domains.router)  # Has auth in individual routes
 router.include_router(dns.router)  # Has auth in individual routes
 router.include_router(services.router)  # Has auth in individual routes
 router.include_router(servers.router)  # Has auth and db in router itself
-router.include_router(metrics.router)  # Metrics endpoints
+router.include_router(metrics.router, prefix="/api")  # Metrics endpoints with /api prefix
 
 # Controller-based routers (legacy pattern, to be migrated)
 router.include_router(terminal.router, tags=["terminal"])

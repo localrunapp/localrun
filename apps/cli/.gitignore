@@ -1,0 +1,12 @@
+node_modules
+dist
+tmp
+*.tgz
+*.tar.gz
+*.tar.xz
+.DS_Store
+*.log
+npm-shrinkwrap.json
+oclif.manifest.json
+
+tsconfig.tsbuildinfo

@@ -1,41 +1,41 @@
-# Makefile for Localrun Docker image management
-
 -include .env
 export
 
-REGISTRY := ghcr.io
-ORG := localrun-tech
-IMAGE_NAME := portal
-VERSION := latest
-PLATFORMS := linux/amd64,linux/arm64
-
-FULL_IMAGE := $(REGISTRY)/$(ORG)/$(IMAGE_NAME):$(VERSION)
+IMAGE := ghcr.io/localrunapp/portal
+VERSION ?= latest
 
 .PHONY: help
-help:
-	@echo "Available targets:"
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
+help: ## Show available targets
+	@grep -hE '^[a-zA-Z_-]+:.*?## .*$$' Makefile | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: build
-build: ## Build Docker image locally for current platform
-	docker build -t localrun-portal:latest -t $(FULL_IMAGE) .
+.PHONY: install
+install: ## Install backend and frontend dependencies
+	cd apps/backend && uv sync
+	cd apps/frontend && pnpm install
+
+.PHONY: dev
+dev: install ## Run backend (:8000) and frontend (:3006) with hot reload
+	@trap 'kill 0' INT TERM; \
+	(cd apps/backend && uv run python main.py) & \
+	(cd apps/frontend && pnpm dev --port 3006) & \
+	wait
 
 .PHONY: test
-test: build ## Build and run local test container
-	docker run -d \
-		--name localrun-test \
-		--volume /var/run/docker.sock:/var/run/docker.sock \
-		--volume localrun-data:/data/localrun \
-		--publish 8000:8000 \
-		--publish 3006:3006 \
-		localrun-portal:latest
+test: ## Run backend tests
+	cd apps/backend && uv run pytest
 
-.PHONY: logs
-logs: ## Show logs from test container
-	docker logs -f localrun-test
+.PHONY: lint
+lint: ## Lint backend
+	cd apps/backend && uv run ruff check .
 
-.PHONY: clean
-clean: ## Clean up local images
-	docker rmi localrun-portal:latest 2>/dev/null || true
-	docker volume rm localrun-data 2>/dev/null || true
+.PHONY: build
+build: ## Build the portal Docker image
+	docker build -t $(IMAGE):$(VERSION) .
 
+.PHONY: up
+up: ## Run the portal with docker compose
+	docker compose up -d --build
+
+.PHONY: down
+down: ## Stop the portal
+	docker compose down

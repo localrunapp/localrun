@@ -60,7 +60,7 @@ async def check_for_updates():
         from core.settings import settings
 
         # GitHub API URL
-        repo = "localrun-tech/localrun"
+        repo = "localrunapp/localrun"
         url = f"https://api.github.com/repos/{repo}/releases/latest"
 
         response = requests.get(url, timeout=5)

@@ -21,7 +21,7 @@ export default defineAppConfig({
         image: '/dark.png',
 
         socials: {
-            github: 'https://github.com/localrun-tech',
+            github: 'https://github.com/localrunapp/localrun',
         },
 
         header: {

@@ -41,7 +41,7 @@ onMounted(async () => {
 const { status, lastMessage, sendInput, sendResize, connect, retry } = useTerminalSocket(serverId.value);
 
 const copyCommand = () => {
-    navigator.clipboard.writeText('curl -fsSL https://raw.githubusercontent.com/localrun-tech/cli-agent/main/install-macos.sh | bash');
+    navigator.clipboard.writeText('curl -fsSL https://raw.githubusercontent.com/localrunapp/cli-agent/main/scripts/install-macos.sh | bash');
     toast.success('Command copied to clipboard');
 };
 
@@ -186,7 +186,7 @@ onBeforeUnmount(() => {
                     </p>
                     <div class="flex items-center justify-between gap-4">
                         <code class="text-green-400 font-mono text-sm break-all">curl -fsSL
-                    https://raw.githubusercontent.com/localrun-tech/cli-agent/main/install-macos.sh | bash</code>
+                    https://raw.githubusercontent.com/localrunapp/cli-agent/main/scripts/install-macos.sh | bash</code>
                         <button @click="copyCommand"
                             class="text-gray-400 hover:text-white  shrink-0 p-2 hover:bg-gray-800 rounded-lg">
                             <Icon name="lucide:copy" class="w-4 h-4" />

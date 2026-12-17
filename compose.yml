@@ -1,0 +1,17 @@
+services:
+  portal:
+    build: .
+    image: ghcr.io/localrunapp/portal:latest
+    ports:
+      - "8000:8000"
+      - "3006:3006"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - localrun-data:/data/localrun
+    environment:
+      APP_ENV: production
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me}
+    restart: unless-stopped
+
+volumes:
+  localrun-data:

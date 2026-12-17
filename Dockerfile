@@ -16,12 +16,10 @@ RUN apk add --no-cache \
     cargo \
     postgresql-dev
 
-# Install pipenv
-RUN pip install --no-cache-dir pipenv
-
-# Copy backend dependencies
-COPY backend/Pipfile backend/Pipfile.lock ./
-RUN pipenv install --system --deploy
+COPY --from=ghcr.io/astral-sh/uv:0.5 /uv /usr/local/bin/uv
+COPY apps/backend/pyproject.toml apps/backend/uv.lock ./
+RUN uv export --frozen --no-dev --no-hashes --no-emit-project -o requirements.txt \
+    && pip install --no-cache-dir -r requirements.txt
 
 # ============================================
 # Frontend Builder Stage  

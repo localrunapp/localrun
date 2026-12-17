@@ -22,6 +22,7 @@ from sqlmodel import Session
 from core.database import engine
 from app.repositories.server_repository import server_repository
 from app.models.server import Server
+from core.settings import settings
 
 
 class ConnectionManager:
@@ -186,7 +187,7 @@ class SystemController:
 
         # Define stats file path
         try:
-            self.stats_file = Path("/app/database/agent_stats.json")
+            self.stats_file = settings.get_data_path("agent_stats.json")
             self.stats_file.parent.mkdir(parents=True, exist_ok=True)
         except Exception as e:
             print(f"Error initializing stats file: {e}")

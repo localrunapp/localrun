@@ -20,15 +20,12 @@ class Settings(BaseSettings):
     debug: bool = False
 
     storage_path: str = os.getenv("STORAGE_PATH", "./storage")
+    data_path: str = os.getenv("DATA_PATH", "./database")
 
-    # Database (use data path in production)
     @property
     def database_url(self) -> str:
-        """Database URL with proper path resolution."""
-        if self.is_production():
-            db_path = Path(self.data_path) / "localrun.db"
-            return f"sqlite:///{db_path}"
-        return "sqlite:///./database/localrun.db"
+        """SQLite URL inside the data path."""
+        return f"sqlite:///{self.get_data_path('localrun.db')}"
 
     # JWT Configuration
     jwt_secret_key: str = "your-secret-key-change-in-production"
@@ -73,6 +70,10 @@ class Settings(BaseSettings):
     def get_storage_path(self, *paths) -> Path:
         """Get storage path with proper resolution."""
         return Path(self.storage_path) / Path(*paths)
+
+    def get_data_path(self, *paths) -> Path:
+        """Get a path inside the data directory (database, JSON stores)."""
+        return Path(self.data_path) / Path(*paths)
 
 
 # Global settings instance

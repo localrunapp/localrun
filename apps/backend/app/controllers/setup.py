@@ -17,6 +17,7 @@ from app.models.user import User
 from core.database import get_db
 from core.hash import Hash
 from core.logger import setup_logger
+from core.settings import settings
 
 logger = setup_logger(__name__)
 
@@ -217,7 +218,7 @@ class SetupController:
 
             # Generate reset token
             reset_token = str(uuid.uuid4())
-            token_file = Path("/app/storage/reset_token.json")
+            token_file = settings.get_storage_path("reset_token.json")
             token_file.parent.mkdir(parents=True, exist_ok=True)
             
             token_data = {

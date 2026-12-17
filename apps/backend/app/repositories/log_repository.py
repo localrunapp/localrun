@@ -10,6 +10,8 @@ from typing import Dict, Any, List, Optional
 import uuid
 import logging
 
+from core.settings import settings
+
 logger = logging.getLogger(__name__)
 
 
@@ -23,9 +25,9 @@ class LogRepository:
     LEVELS = ["info", "warning", "error"]
     TTL_DAYS = 7
 
-    def __init__(self, db_path: str = "/app/database/logs.json"):
+    def __init__(self, db_path: str | None = None):
         """Initialize log repository with TinyDB storage."""
-        self.db_path = Path(db_path)
+        self.db_path = Path(db_path) if db_path else settings.get_data_path("logs.json")
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.db = TinyDB(str(self.db_path))
         logger.info(f"LogRepository initialized with database at {self.db_path}")

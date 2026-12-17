@@ -36,11 +36,12 @@ RUN wget -q https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-amd64.tgz
     && chmod +x /usr/bin/ngrok \
     && rm ngrok-v3-stable-linux-amd64.tgz
 
-RUN pip install pipenv debugpy
+COPY --from=ghcr.io/astral-sh/uv:0.5 /uv /usr/local/bin/uv
 
 # Copy dependency files first
-COPY Pipfile Pipfile.lock ./
-RUN pipenv install --dev --system
+COPY pyproject.toml uv.lock ./
+RUN uv export --frozen --no-hashes --no-emit-project -o requirements.txt \
+    && pip install --no-cache-dir -r requirements.txt
 
 # Copy the rest of the application
 COPY . .

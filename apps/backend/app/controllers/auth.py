@@ -227,7 +227,7 @@ class AuthController:
         logger.info("Password reset attempt")
         
         # Load token from storage
-        token_file = Path('/app/storage/reset_token.json')
+        token_file = settings.get_storage_path("reset_token.json")
         if not token_file.exists():
             logger.error("Reset token file not found")
             raise HTTPException(

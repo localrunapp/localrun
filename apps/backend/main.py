@@ -24,7 +24,7 @@ from routes.router import router
 
 
 # Configure Python cache and root path
-os.environ["PYTHONPYCACHEPREFIX"] = "/storage/cache/pycache"
+os.environ["PYTHONPYCACHEPREFIX"] = str(settings.get_storage_path("cache", "pycache"))
 os.environ["ROOT_PATH"] = os.path.dirname(os.path.realpath(__file__))
 
 # Setup logger

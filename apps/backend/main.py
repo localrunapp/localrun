@@ -8,7 +8,7 @@ import sys
 from contextlib import asynccontextmanager
 
 # Third-party
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -90,7 +90,13 @@ def create_app() -> FastAPI:
     app.include_router(router)
 
     from app.controllers.update import router as update_router
-    app.include_router(update_router, prefix="/api/v1/update", tags=["System"])
+    from core.auth import get_current_user
+    app.include_router(
+        update_router,
+        prefix="/api/v1/update",
+        tags=["System"],
+        dependencies=[Depends(get_current_user)],
+    )
 
     # CORS middleware
     app.add_middleware(

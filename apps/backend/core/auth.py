@@ -3,14 +3,15 @@ JWT authentication - Laravel Sanctum style with SQLModel
 """
 
 from datetime import datetime, timedelta
+from typing import Optional
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, WebSocket, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import JWTError, jwt
 from sqlmodel import Session, select
 
 from app.models.user import User
-from core.database import get_db
+from core.database import engine, get_db
 from core.logger import setup_logger
 from core.settings import settings
 
@@ -81,3 +82,22 @@ async def get_current_user(
 
     logger.debug(f"User authenticated: {user.username}")
     return user
+
+
+async def authenticate_websocket(websocket: WebSocket) -> Optional[User]:
+    """
+    Authenticate a WebSocket from its `token` query parameter.
+
+    Browsers cannot send an Authorization header when opening a WebSocket. An invalid
+    client gets the connection closed with 1008 and the caller receives None.
+    """
+    credentials = HTTPAuthorizationCredentials(
+        scheme="Bearer", credentials=websocket.query_params.get("token", "")
+    )
+    try:
+        with Session(engine) as db:
+            return await get_current_user(credentials, db)
+    except HTTPException:
+        await websocket.accept()
+        await websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Authentication required")
+        return None

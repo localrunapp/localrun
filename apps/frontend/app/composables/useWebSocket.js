@@ -1,3 +1,5 @@
+import { useBackendSocketUrl } from './useBackendSocketUrl'
+
 export function useWebSocket(endpoint, options = {}) {
   const socket = ref(null)
   const isConnected = ref(false)
@@ -17,25 +19,7 @@ export function useWebSocket(endpoint, options = {}) {
     ...options
   }
 
-  function getWebSocketUrl(endpoint) {
-    if (!process.client) return null
-
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-    const currentHost = window.location.host
-
-    // En desarrollo (puerto 3000), conectar directamente al backend
-    // En producción, usar la URL completa con el host actual
-    if (currentHost.includes(':3000')) {
-      // Desarrollo: conexión directa al backend
-      return `${protocol}//localhost:8000${endpoint}`
-    } else if (currentHost.includes(':3001')) {
-      // Puerto 3001 - producción con proxy
-      return `${protocol}//${currentHost}${endpoint}`
-    } else {
-      // Producción: usar host actual
-      return `${protocol}//${currentHost}${endpoint}`
-    }
-  }
+  const getWebSocketUrl = useBackendSocketUrl()
 
   function scheduleReconnect() {
     if (!defaultOptions.autoReconnect || reconnectAttempts.value >= defaultOptions.maxRetries) {
@@ -74,7 +58,7 @@ export function useWebSocket(endpoint, options = {}) {
       if (!wsUrl) return
 
       if (defaultOptions.debug) {
-        console.log(`[WS] Connecting to: ${wsUrl}`)
+        console.log(`[WS] Connecting to: ${endpoint}`)
       }
 
       // WebSocket nativo
@@ -113,7 +97,7 @@ export function useWebSocket(endpoint, options = {}) {
         }
 
         // Auto-reconectar si no fue cierre manual
-        if (event.code !== 1000 && defaultOptions.autoReconnect) {
+        if (event.code !== 1000 && event.code !== 1008 && defaultOptions.autoReconnect) {
           reconnectAttempts.value++
           scheduleReconnect()
         }

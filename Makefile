@@ -19,7 +19,7 @@ install: ## Install backend and frontend dependencies
 dev: install ## Run backend and frontend with hot reload (BACKEND_PORT=8000 FRONTEND_PORT=3006)
 	@trap 'kill 0' INT TERM; \
 	(cd apps/backend && APP_PORT=$(BACKEND_PORT) uv run python main.py) & \
-	(cd apps/frontend && BACKEND_INTERNAL_URL=http://localhost:$(BACKEND_PORT) pnpm dev --port $(FRONTEND_PORT)) & \
+	(cd apps/frontend && BACKEND_INTERNAL_URL=http://localhost:$(BACKEND_PORT) NUXT_PUBLIC_WS_BASE_URL=ws://localhost:$(BACKEND_PORT) pnpm dev --port $(FRONTEND_PORT)) & \
 	wait
 
 .PHONY: test

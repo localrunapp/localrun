@@ -15,6 +15,7 @@ export function useLogsStream() {
     // WebSocket connection
     let ws = null
     let reconnectTimeout = null
+    const getSocketUrl = useBackendSocketUrl()
 
     // Filtered logs
     const filteredLogs = computed(() => {
@@ -35,10 +36,7 @@ export function useLogsStream() {
     function connect() {
         if (ws) return
 
-        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-        const wsUrl = `${protocol}//${window.location.hostname}:8000/system/logs/stream`
-
-        ws = new WebSocket(wsUrl)
+        ws = new WebSocket(getSocketUrl('/system/logs/stream'))
 
         ws.onopen = () => {
             isConnected.value = true
@@ -72,9 +70,10 @@ export function useLogsStream() {
             console.error('[Logs] WebSocket error:', err)
         }
 
-        ws.onclose = () => {
+        ws.onclose = (event) => {
             isConnected.value = false
             ws = null
+            if (event.code === 1008) return
             console.log('[Logs] WebSocket closed, reconnecting in 5s...')
 
             // Auto-reconnect

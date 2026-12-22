@@ -63,7 +63,10 @@ const handleUpdate = async () => {
       // Fallback to Backend Watchtower Update
       const response = await fetch("/api/v1/update/docker", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${useAuthStore().getToken()}`,
+        },
         body: JSON.stringify({}),
       });
 

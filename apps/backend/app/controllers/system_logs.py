@@ -17,6 +17,7 @@ from app.schemas.log_schemas import (
     LogEntry as LogEntrySchema,
     PaginationMeta
 )
+from core.auth import authenticate_websocket, get_current_user
 
 
 logger = logging.getLogger(__name__)
@@ -150,7 +151,7 @@ system_logs_controller = SystemLogsController()
 
 # REST Endpoints
 
-@router.get("/system/logs", response_model=PaginatedLogsResponse)
+@router.get("/system/logs", response_model=PaginatedLogsResponse, dependencies=[Depends(get_current_user)])
 async def get_logs(
     search: Optional[str] = QueryParam(None, description="Search term (searches in all fields)"),
     categories: Optional[str] = QueryParam(None, description="Comma-separated categories to filter"),
@@ -199,7 +200,7 @@ async def get_logs(
 
 
 
-@router.get("/system/logs/recent")
+@router.get("/system/logs/recent", dependencies=[Depends(get_current_user)])
 async def get_recent_logs(
     minutes: int = QueryParam(5, description="Number of minutes to look back")
 ):
@@ -218,7 +219,7 @@ async def get_recent_logs(
     }
 
 
-@router.get("/system/logs/stats", response_model=LogStatsResponse)
+@router.get("/system/logs/stats", response_model=LogStatsResponse, dependencies=[Depends(get_current_user)])
 async def get_log_stats():
     """
     Get statistics about stored logs.
@@ -235,9 +236,9 @@ async def get_log_stats():
 
 
 
-@router.delete("/system/logs")
+@router.delete("/system/logs", dependencies=[Depends(get_current_user)])
 async def clear_logs():
-    """Clear all logs (admin only - add auth later)."""
+    """Clear all logs (requires login)."""
     count = log_manager.clear_all_logs()
     
     # Log this action
@@ -263,6 +264,9 @@ async def websocket_logs_stream(websocket: WebSocket):
     Clients connect here to receive new logs as they are created.
     """
     logger.info(f"Logs WebSocket connection attempt from {websocket.client}")
+    if not await authenticate_websocket(websocket):
+        return
+
     await ws_manager.connect(websocket)
     
     try:

@@ -1,25 +1,10 @@
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from typing import Dict, Optional
-import logging
-import json
-import asyncio
-import datetime
-from sqlmodel import Session
-from core.database import engine
-from app.repositories.server_repository import server_repository
-from app.models.server import Server
-
-logger = logging.getLogger(__name__)
-
-router = APIRouter()
-
-
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Query
 from typing import Optional
 import logging
 import json
-import asyncio
+
 from app.infrastructure.websocket_managers import terminal_manager
+from core.auth import authenticate_websocket
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +19,9 @@ async def websocket_client_endpoint(
     Terminal client endpoint.
     Connects frontend to a server's terminal session.
     """
+    if not await authenticate_websocket(websocket):
+        return
+
     # If no server_id provided, we might need a default or error
     # For now, let's assume if it's hitting this, it wants the "local" one or a specific one
     # If server_id is None, maybe we look for a "connected" local server?

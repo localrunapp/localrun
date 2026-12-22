@@ -90,7 +90,7 @@ class NgrokHTTPDriver(AbstractTunnelDriver):
                 f"No se pudo crear túnel para puerto {config.port}: {str(e)}", provider=self.provider_name
             )
 
-    async def stop_tunnel(self, port: int) -> bool:
+    async def stop_tunnel(self, port: int, service_id: Optional[str] = None) -> bool:
         """
         Detiene un túnel ngrok por puerto.
         """

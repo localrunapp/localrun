@@ -5,9 +5,10 @@ Resolves the appropriate tunnel driver based on provider and protocol.
 """
 
 import logging
-from typing import Any
+from typing import Any, Optional
 
 from app.enums import TunnelProvider, TunnelProtocol
+from app.enums.service import ServiceStatus
 
 logger = logging.getLogger(__name__)
 
@@ -43,12 +44,8 @@ class TunnelService:
 
         # Ngrok drivers
         elif provider == TunnelProvider.NGROK:
-            if protocol in [TunnelProtocol.HTTP, TunnelProtocol.HTTPS]:
-                from app.integrations.ngrok.http_driver import NgrokHTTPDriver
-                return NgrokHTTPDriver()
-            elif protocol == TunnelProtocol.TCP:
-                from app.integrations.ngrok.tcp_driver import NgrokTCPDriver
-                return NgrokTCPDriver()
+            from app.integrations.ngrok.http_driver import NgrokHTTPDriver
+            return NgrokHTTPDriver()
 
         # Pinggy drivers
         elif provider == TunnelProvider.PINGGY:
@@ -166,6 +163,45 @@ class TunnelService:
         
         driver = self.resolve(provider, protocol)
         return await driver.stop_tunnel(service.port)
+
+    async def sync_service_states(self, services: list, repo: Any) -> dict:
+        """Align each service's status with the tunnels its driver reports as running."""
+        running_ports: dict[tuple[str, str], Optional[set[int]]] = {}
+        results = []
+        for service in services:
+            driver_key = (service.provider_key.lower(), service.protocol.lower())
+            if driver_key not in running_ports:
+                running_ports[driver_key] = await self._running_ports(service)
+            ports = running_ports[driver_key]
+            if ports is None:
+                continue
+            is_running = service.port in ports
+            old_status = service.status
+            if is_running and old_status != ServiceStatus.RUNNING.value:
+                new_status = ServiceStatus.RUNNING
+            elif not is_running and old_status == ServiceStatus.RUNNING.value:
+                new_status = ServiceStatus.STOPPED
+            else:
+                continue
+            repo.update_status(service, new_status)
+            results.append(
+                {"id": str(service.id), "name": service.name, "old_status": old_status,
+                 "new_status": new_status.value, "synced": True}
+            )
+        return {"message": f"Sync completed: {len(results)} changes", "results": results}
+
+    async def _running_ports(self, service: Any) -> Optional[set[int]]:
+        """Ports with a live tunnel for the service's driver, or None when it cannot be read."""
+        try:
+            driver = self.resolve(
+                self._get_provider_enum(service.provider_key),
+                self._get_protocol_enum(service.protocol),
+            )
+            tunnels = await driver.list_active_tunnels()
+        except Exception as exc:
+            logger.warning(f"Cannot list tunnels for {service.provider_key}: {exc}")
+            return None
+        return {tunnel.port for tunnel in tunnels}
 
     async def get_diagnostics(self, services: list, repo: Any) -> dict:
         """Get diagnostics for tunnel system."""

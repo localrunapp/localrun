@@ -35,6 +35,24 @@ router.add_api_route(
     response_model=ServiceResponse,
 )
 
+# Static GET routes must precede /{service_id}, which would capture them
+# List active services
+router.add_api_route(
+    "/active",
+    services_controller.list_active_services,
+    methods=["GET"],
+    response_model=List[ServiceResponse],
+    dependencies=[Depends(get_current_user)],
+)
+
+# Get diagnostics
+router.add_api_route(
+    "/diagnostics",
+    services_controller.get_diagnostics,
+    methods=["GET"],
+    dependencies=[Depends(get_current_user)],
+)
+
 # Get service
 router.add_api_route(
     "/{service_id}",
@@ -78,15 +96,6 @@ router.add_api_route(
 
 # ========== Runtime Operations (Static routes first) ==========
 
-# List active services
-router.add_api_route(
-    "/active",
-    services_controller.list_active_services,
-    methods=["GET"],
-    response_model=List[ServiceResponse],
-    dependencies=[Depends(get_current_user)],
-)
-
 # Start all enabled services
 router.add_api_route(
     "/start-all",
@@ -108,14 +117,6 @@ router.add_api_route(
     "/sync",
     services_controller.sync_service_states,
     methods=["POST"],
-    dependencies=[Depends(get_current_user)],
-)
-
-# Get diagnostics
-router.add_api_route(
-    "/diagnostics",
-    services_controller.get_diagnostics,
-    methods=["GET"],
     dependencies=[Depends(get_current_user)],
 )
 

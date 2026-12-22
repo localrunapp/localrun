@@ -66,7 +66,7 @@ onMounted(() => {
           </span>
           
           <!-- Docs Link -->
-          <a href="http://localhost:3006" target="_blank"
+          <a href="https://github.com/localrunapp/localrun#readme" target="_blank"
             class="flex items-center gap-x-1.5 py-1.5 px-2 text-sm text-gray-800 rounded-lg hover:bg-gray-200 focus:outline-hidden focus:bg-gray-200 dark:hover:bg-gray-800 dark:focus:bg-gray-800 dark:text-gray-200">
             Docs
           </a>

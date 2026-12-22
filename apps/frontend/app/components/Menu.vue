@@ -111,12 +111,6 @@ const menuItems = [
     route: "/servers",
     pattern: "/servers",
   },
-  {
-    label: "Toolkit",
-    icon: "IconTools",
-    route: "/toolkit",
-    pattern: "/toolkit",
-  },
 ];
 
 const settingsItems = [
@@ -131,12 +125,6 @@ const settingsItems = [
     icon: "IconPlugConnected",
     route: "/providers",
     pattern: "/providers",
-  },
-  {
-    label: "Backups",
-    icon: "IconDatabaseExport",
-    route: "/backup",
-    pattern: "/backup",
   },
   {
     label: "Logs",

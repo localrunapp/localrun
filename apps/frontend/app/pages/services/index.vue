@@ -80,14 +80,6 @@ const fetchServers = async () => {
   }
 };
 
-const fetchDNSRecords = async () => {
-  try {
-    dnsRecords.value = await api.get("/dns");
-  } catch (e) {
-    console.error("Error loading DNS records:", e);
-  }
-};
-
 const fetchProviders = async () => {
   loadingProviders.value = true;
   try {
@@ -192,7 +184,6 @@ watch(showCreateModal, (isOpen) => {
 onMounted(() => {
   fetchServices();
   fetchServers();
-  fetchDNSRecords();
   fetchProviders();
 });
 </script>

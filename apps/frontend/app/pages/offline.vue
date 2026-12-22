@@ -8,7 +8,7 @@
           <template #fallback>
             <img src="/dark.png" alt="LocalRun" class="h-12 mx-auto mb-4" />
           </template>
-          <img :src="isDark ? '/white.png' : '/dark.png'" alt="LocalRun" class="h-12 mx-auto mb-4" />
+          <img :src="isDark ? '/light.png' : '/dark.png'" alt="LocalRun" class="h-12 mx-auto mb-4" />
         </ClientOnly>
         <div class="flex items-center justify-center gap-2 mb-2">
           <i class="ti ti-cloud-off text-red-600 dark:text-red-400 text-3xl"></i>
@@ -104,7 +104,7 @@
 
       <!-- Footer -->
       <div class="mt-6 flex items-center justify-center gap-4 text-sm">
-        <a href="http://localhost:3001" target="_blank"
+        <a href="https://github.com/localrunapp/localrun#readme" target="_blank"
           class="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400  flex items-center gap-1">
           <i class="ti ti-book text-lg"></i>
           <span>Documentation</span>

@@ -8,11 +8,11 @@ export const useAuthStore = defineStore('authStore', {
 
     actions: {
         saveCookie(name, value, maxAge) {
-            const isDev = import.meta.env.DEV;
             const cookie = useCookie(name, {
                 maxAge,
                 sameSite: 'lax',
-                secure: !isDev,
+                // Self-hosted portals are often opened over plain HTTP in the local network
+                secure: import.meta.client && window.location.protocol === 'https:',
             });
 
             if (typeof value === 'object') {

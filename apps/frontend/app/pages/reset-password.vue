@@ -99,7 +99,7 @@ onMounted(() => {
               <img src="/dark.png" alt="LocalRun" class="h-12 mx-auto" />
             </template>
             <img
-              :src="isDark ? '/white.png' : '/dark.png'"
+              :src="isDark ? '/light.png' : '/dark.png'"
               alt="LocalRun"
               class="h-12 mx-auto"
             />

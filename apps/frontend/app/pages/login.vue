@@ -95,7 +95,7 @@ onMounted(async () => {
         <div class="p-8 text-center">
           <div class="flex items-center justify-center mb-6">
             <img
-              :src="isDark ? '/white.png' : '/dark.png'"
+              :src="isDark ? '/light.png' : '/dark.png'"
               alt="LocalRun"
               class="h-16"
             />

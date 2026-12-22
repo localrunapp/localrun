@@ -1,6 +1,9 @@
 import os
+import secrets
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEFAULT_JWT_SECRET = "your-secret-key-change-in-production"
 
 
 class Settings(BaseSettings):
@@ -28,7 +31,7 @@ class Settings(BaseSettings):
         return f"sqlite:///{self.get_data_path('localrun.db')}"
 
     # JWT Configuration
-    jwt_secret_key: str = "your-secret-key-change-in-production"
+    jwt_secret_key: str = DEFAULT_JWT_SECRET
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 10080  # 7 days
 
@@ -66,6 +69,19 @@ class Settings(BaseSettings):
     def is_production(self) -> bool:
         """Check if app is in production environment."""
         return self.app_env.lower() in ("production", "prod")
+
+    def model_post_init(self, __context) -> None:
+        """Replace the default JWT secret with a random one kept in storage."""
+        if self.jwt_secret_key != DEFAULT_JWT_SECRET:
+            return
+        secret_file = Path(self.storage_path) / "jwt_secret"
+        if secret_file.exists():
+            self.jwt_secret_key = secret_file.read_text().strip()
+            return
+        secret_file.parent.mkdir(parents=True, exist_ok=True)
+        self.jwt_secret_key = secrets.token_urlsafe(48)
+        secret_file.write_text(self.jwt_secret_key)
+        secret_file.chmod(0o600)
 
     def get_storage_path(self, *paths) -> Path:
         """Get storage path with proper resolution."""

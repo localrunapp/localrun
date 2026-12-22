@@ -196,6 +196,13 @@ class SetupController:
         db = next(get_db())
 
         try:
+            existing_config = db.exec(select(Config)).first()
+            if existing_config and existing_config.setup_completed:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Setup already completed",
+                )
+
             # Get admin user
             admin = db.exec(select(User).where(User.username == "admin")).first()
 

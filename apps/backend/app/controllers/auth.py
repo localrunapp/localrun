@@ -7,10 +7,11 @@ from datetime import datetime
 from fastapi import Depends, HTTPException, status
 from sqlmodel import Session, select
 
+from app.models.config import Config
 from app.models.user import User
 from app.schemas.auth import LoginRequest, TokenResponse, UserResponse
 from app.schemas.oauth import OAuthLinkRequest, OAuthLoginRequest
-from core.auth import create_access_token
+from core.auth import create_access_token, get_current_user
 from core.database import get_db
 from core.hash import Hash
 from core.logger import setup_logger
@@ -39,6 +40,11 @@ class AuthController:
             JWT token response
         """
         logger.info("Login attempt for admin user")
+
+        # The seeded admin has a known placeholder password until setup replaces it
+        config = db.exec(select(Config)).first()
+        if not config or not config.setup_completed:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Setup not completed")
 
         # Always use 'admin' username (single user system)
         statement = select(User).where(User.username == "admin")
@@ -72,7 +78,7 @@ class AuthController:
             access_token=token, token_type="bearer", expires_in=settings.jwt_access_token_expire_minutes
         )
 
-    async def get_me(self, current_user: User) -> UserResponse:
+    async def get_me(self, current_user: User = Depends(get_current_user)) -> UserResponse:
         """
         Get current authenticated user.
         Laravel equivalent: AuthController@me

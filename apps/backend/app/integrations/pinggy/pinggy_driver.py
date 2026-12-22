@@ -81,7 +81,7 @@ class PinggyDriver(AbstractTunnelDriver):
                 logger.warning(f"Error cleaning up existing container: {e}")
 
             # Prepare host for Docker
-            if host == "localhost":
+            if host in ("localhost", "127.0.0.1"):
                 host = "host.docker.internal"
 
             # Environment variables for tunnel-agent

@@ -4,8 +4,11 @@ Tunnel Service - Service Locator for Tunnel Drivers
 Resolves the appropriate tunnel driver based on provider and protocol.
 """
 
+import asyncio
 import logging
-from typing import Any, Optional
+from typing import Any
+
+import docker
 
 from app.enums import TunnelProvider, TunnelProtocol
 from app.enums.service import ServiceStatus
@@ -165,43 +168,47 @@ class TunnelService:
         return await driver.stop_tunnel(service.port)
 
     async def sync_service_states(self, services: list, repo: Any) -> dict:
-        """Align each service's status with the tunnels its driver reports as running."""
-        running_ports: dict[tuple[str, str], Optional[set[int]]] = {}
+        """
+        Align the status of quick services with the tunnel containers that are running.
+
+        Named services share one container, so its state says nothing about each of them.
+        """
+        try:
+            running = await asyncio.to_thread(self._running_tunnels)
+        except docker.errors.DockerException as exc:
+            logger.warning(f"Service states not synced, Docker is unreachable: {exc}")
+            return {"message": "Docker is unreachable, nothing was synced", "results": []}
+
         results = []
         for service in services:
-            driver_key = (service.provider_key.lower(), service.protocol.lower())
-            if driver_key not in running_ports:
-                running_ports[driver_key] = await self._running_ports(service)
-            ports = running_ports[driver_key]
-            if ports is None:
+            if not service.is_quick_service:
                 continue
-            is_running = service.port in ports
+            is_running = (service.provider_key.lower(), service.port) in running
             old_status = service.status
-            if is_running and old_status != ServiceStatus.RUNNING.value:
-                new_status = ServiceStatus.RUNNING
-            elif not is_running and old_status == ServiceStatus.RUNNING.value:
-                new_status = ServiceStatus.STOPPED
-            else:
+            if is_running == (old_status == ServiceStatus.RUNNING.value):
                 continue
+            new_status = ServiceStatus.RUNNING if is_running else ServiceStatus.STOPPED
             repo.update_status(service, new_status)
             results.append(
-                {"id": str(service.id), "name": service.name, "old_status": old_status,
-                 "new_status": new_status.value, "synced": True}
+                {
+                    "id": str(service.id),
+                    "name": service.name,
+                    "old_status": old_status,
+                    "new_status": new_status.value,
+                    "synced": True,
+                }
             )
         return {"message": f"Sync completed: {len(results)} changes", "results": results}
 
-    async def _running_ports(self, service: Any) -> Optional[set[int]]:
-        """Ports with a live tunnel for the service's driver, or None when it cannot be read."""
-        try:
-            driver = self.resolve(
-                self._get_provider_enum(service.provider_key),
-                self._get_protocol_enum(service.protocol),
-            )
-            tunnels = await driver.list_active_tunnels()
-        except Exception as exc:
-            logger.warning(f"Cannot list tunnels for {service.provider_key}: {exc}")
-            return None
-        return {tunnel.port for tunnel in tunnels}
+    @staticmethod
+    def _running_tunnels() -> set[tuple[str, int]]:
+        """Provider and port of every running tunnel container, read from its labels."""
+        containers = docker.from_env().containers.list(filters={"label": "tunnel-provider"})
+        return {
+            (container.labels["tunnel-provider"], int(container.labels["tunnel-port"]))
+            for container in containers
+            if container.labels.get("tunnel-port", "").isdigit()
+        }
 
     async def get_diagnostics(self, services: list, repo: Any) -> dict:
         """Get diagnostics for tunnel system."""

@@ -1,3 +1,4 @@
+import docker
 import pytest
 
 from app.services.tunnel_service import TunnelService
@@ -28,14 +29,16 @@ class FakeDriver:
     async def stop_tunnel(self, port, service_id=None):
         return self.running.pop(port, None) is not None
 
-    async def list_active_tunnels(self):
-        return list(self.running.values())
-
 
 @pytest.fixture
 def fake_driver(monkeypatch):
     driver = FakeDriver()
     monkeypatch.setattr(TunnelService, "resolve", staticmethod(lambda provider, protocol: driver))
+    monkeypatch.setattr(
+        TunnelService,
+        "_running_tunnels",
+        staticmethod(lambda: {(info.provider, port) for port, info in driver.running.items()}),
+    )
     return driver
 
 
@@ -69,4 +72,15 @@ def test_sync_marks_live_tunnel_as_running(client, auth_headers, fake_driver):
         port=4000, status=TunnelStatus.RUNNING, provider="cloudflare", protocol="http",
     )
     client.post("/services/sync", headers=auth_headers)
+    assert client.get(f"/services/{service['id']}", headers=auth_headers).json()["status"] == "running"
+
+
+def test_sync_keeps_states_when_docker_is_down(client, auth_headers, fake_driver, monkeypatch):
+    def fail():
+        raise docker.errors.DockerException("down")
+
+    service = create_service(client, auth_headers)
+    client.post(f"/services/{service['id']}/start", headers=auth_headers)
+    monkeypatch.setattr(TunnelService, "_running_tunnels", staticmethod(fail))
+    assert client.post("/services/sync", headers=auth_headers).status_code == 200
     assert client.get(f"/services/{service['id']}", headers=auth_headers).json()["status"] == "running"

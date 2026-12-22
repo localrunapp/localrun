@@ -226,7 +226,7 @@ class CloudflaredHTTPDriver(AbstractTunnelDriver):
                 pass
 
             # Crear contenedor individual para este Quick Tunnel
-            if host == "localhost":
+            if host in ("localhost", "127.0.0.1"):
                 host = "host.docker.internal"
 
             # Clean up any existing container with the same name (orphaned from previous runs)
@@ -270,7 +270,8 @@ class CloudflaredHTTPDriver(AbstractTunnelDriver):
                 environment["HEALTHCHECK_INTERVAL"] = "30"  # 30 seconds
                 environment["HEALTHCHECK_RETRIES"] = "3"    # 3 retries
 
-            container = docker_client.containers.run(
+            container = await asyncio.to_thread(
+                docker_client.containers.run,
                 "ghcr.io/localrunapp/cloudflared:latest",
                 name=container_name,
                 network="bridge",
@@ -295,16 +296,12 @@ class CloudflaredHTTPDriver(AbstractTunnelDriver):
 
             logger.info(f"Quick Tunnel individual creado: {container_name} para puerto {port}")
 
-            # Esperar y detectar la URL del túnel
-            import time
-
-            time.sleep(3)  # Esperar que el túnel se establezca
-
-            # Intentar detectar la URL del Quick Tunnel
-            quick_url = self.get_quick_tunnel_url(container, port)
+            quick_url = await asyncio.to_thread(self.get_quick_tunnel_url, container, port)
             if not quick_url:
-                quick_url = f"https://quick-tunnel-{port}.trycloudflare.com"  # URL fallback
-                logger.warning(f"No se pudo detectar URL real, usando fallback: {quick_url}")
+                container.remove(force=True)
+                raise TunnelCreationException(
+                    "Cloudflare did not return a public URL in time", provider="cloudflare"
+                )
 
             # Guardar referencia del contenedor
             self.quick_tunnels[port] = {
@@ -469,24 +466,21 @@ class CloudflaredHTTPDriver(AbstractTunnelDriver):
             active_tunnels = []
 
             # 1. Detectar Quick Tunnels - buscar contenedores cloudflared-quick-*
-            containers = docker_client.containers.list(filters={"label": "managed-by=localrun-agent"})
+            containers = docker_client.containers.list(
+                filters={"label": ["managed-by=localrun-agent", "tunnel-provider=cloudflare"]}
+            )
 
             for container in containers:
                 try:
                     labels = container.labels
                     tunnel_type = labels.get("tunnel-type", "")
-                    port_str = labels.get("port", "")
+                    port_str = labels.get("tunnel-port", "")
 
                     if tunnel_type == "quick" and port_str.isdigit():
                         port = int(port_str)
 
                         # Intentar obtener URL del Quick Tunnel (con timeout corto)
-                        quick_url = self.get_quick_tunnel_url(container, port, max_wait=5)
-
-                        # Si no se puede detectar URL, usar placeholder con estado detectado
-                        if not quick_url:
-                            quick_url = f"https://quick-tunnel-{port}.trycloudflare.com"
-                            logger.info(f"Usando URL placeholder para contenedor {container.name}: {quick_url}")
+                        quick_url = await asyncio.to_thread(self.get_quick_tunnel_url, container, port, 5)
 
                         # Detectar protocolo del comando del contenedor
                         protocol = "http"  # default
@@ -501,7 +495,7 @@ class CloudflaredHTTPDriver(AbstractTunnelDriver):
 
                         tunnel_info = TunnelInfo(
                             tunnel_id=f"quick-{port}",
-                            public_url=quick_url,
+                            public_url=quick_url or "",
                             local_target=f"localhost:{port}",
                             port=port,
                             status=TunnelStatus.RUNNING,
@@ -566,7 +560,7 @@ class CloudflaredHTTPDriver(AbstractTunnelDriver):
 
         except Exception as e:
             logger.error(f"Error listando túneles activos: {e}")
-            return []
+            raise
 
     async def cleanup(self) -> bool:
         """Limpia todos los túneles y recursos"""

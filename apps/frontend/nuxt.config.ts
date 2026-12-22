@@ -7,7 +7,7 @@ export default defineNuxtConfig({
     // Server-only config (not exposed to client)
     // Development: localhost:8000 (frontend runs locally, not in Docker)
     // Production: localrun-backend:8000 (both in Docker network)
-    backendInternalUrl: process.env.BACKEND_INTERNAL_URL || 'http://localhost:8000',
+    backendInternalUrl: process.env.BACKEND_INTERNAL_URL || 'http://localhost:8000', // NUXT_BACKEND_INTERNAL_URL at runtime
     public: {
       appName: 'LocalRun',
       apiBaseUrl: '',
@@ -69,17 +69,6 @@ export default defineNuxtConfig({
     devServer: {
       host: '127.0.0.1',
       port: 3000
-    },
-    // Proxy de API en desarrollo
-    // Backend NO usa /api/, pero frontend sí por convención
-    // pathRewrite elimina /api antes de enviar al backend
-    devProxy: {
-      '/api': {
-        target: 'http://localhost:8000',
-        changeOrigin: true,
-        prependPath: true,
-        pathRewrite: { '^/api': '' }
-      }
     }
   },
   vite: {

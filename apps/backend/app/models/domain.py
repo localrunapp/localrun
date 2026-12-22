@@ -4,10 +4,13 @@ Represents registered domains linked to DNS providers.
 """
 
 from datetime import datetime
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from sqlmodel import Field, Relationship
 from core.database_model import DatabaseModel
+
+if TYPE_CHECKING:
+    from app.models.provider import Provider
 
 
 class Domain(DatabaseModel, table=True):

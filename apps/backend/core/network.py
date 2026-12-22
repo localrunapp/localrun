@@ -107,34 +107,18 @@ class NetworkUtils:
             return False, None
 
     async def scan_ports(self, host: str, ports: list[int]) -> list[ServiceInfo]:
-        """
-        Scan multiple ports on a host and detect services.
-
-        Args:
-            host: Target host
-            ports: List of ports to scan
-
-        Returns:
-            List of detected services
-        """
+        """Return the open ports of a host, named after their well-known service."""
+        results = await asyncio.gather(
+            *[self.check_connectivity(host, port) for port in ports], return_exceptions=True
+        )
         detected_services = []
-
-        # Check ports in parallel
-        tasks = [ServiceInfo_detector.check_port(host, port) for port in ports]
-        results = await asyncio.gather(*tasks, return_exceptions=True)
-
-        # For open ports, detect service
-        for port, is_open in zip(ports, results):
-            if is_open is True:
+        for port, result in zip(ports, results):
+            if isinstance(result, tuple) and result[0]:
                 try:
-                    service_info = await ServiceInfo_detector.detect_service(host, port)
-                    detected_services.append(service_info)
-                    logger.info(
-                        f"Detected: {host}:{port} -> {service_info.service_name} (confidence: {service_info.confidence})"
-                    )
-                except Exception as e:
-                    logger.debug(f"Service detection failed for {host}:{port}: {e}")
-
+                    name = socket.getservbyport(port)
+                except OSError:
+                    name = "unknown"
+                detected_services.append(ServiceInfo(port=port, service_name=name))
         return detected_services
 
     async def scan_host(self, host: str, common_ports: bool = True) -> NetworkScanResult:

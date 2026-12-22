@@ -560,6 +560,7 @@ class MetricsController:
         total_bandwidth_mb = 0.0
         response_times = []
         all_paths = {}
+        all_status_codes = {}
         all_devices = {"mobile": 0, "tablet": 0, "desktop": 0, "bot": 0}
         all_browsers = {}
         all_countries = {}

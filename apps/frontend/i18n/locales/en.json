@@ -1,0 +1,61 @@
+{
+  "nav": { "label": "Main", "home": "LocalRun, home", "tunnels": "Tunnels", "machines": "Machines", "logs": "Logs", "settings": "Settings", "language": "Language", "light": "Use light theme", "dark": "Use dark theme", "signOut": "Sign out" },
+  "error": { "notFound": "This page does not exist", "unexpected": "Something went wrong", "home": "Go to tunnels" },
+  "copy": { "done": "Copied", "failed": "Could not copy. Select the text and copy it by hand.", "command": "Copy command" },
+  "password": { "show": "Show password", "hide": "Hide password" },
+  "composer": {
+    "port": "Port", "provider": "Provider", "protect": "Ask for a password", "password": "Password for visitors", "name": "Name", "optional": "Optional",
+    "machine": "Runs on", "thisMachine": "This machine", "defaultName": "Port {port}", "publish": "Publish",
+    "hint": "Type the port your app uses. You get a public address that anyone with the link can open.",
+    "cloudflareNote": "No account needed. The address changes every time you open it.",
+    "pinggyNote": "Lasts 60 minutes. The address shows your public IP.",
+    "badPort": "Type a port between 1 and 65535.", "taken": "“{name}” already uses that port.", "missingPassword": "Type a password for visitors."
+  },
+  "tunnels": {
+    "yourApps": "Your apps", "live": "Nothing public | 1 public address | {count} public addresses",
+    "empty": "Nothing published yet. Start an app on this machine and type its port above.",
+    "unreachable": "LocalRun is not answering. Check that its container is running."
+  },
+  "tunnel": {
+    "toggle": "Publish {name}", "edit": "Edit {name}", "copy": "Copy address", "qr": "Show QR code", "qrLabel": "QR code for {address}",
+    "protected": "Password", "minutesLeft": "Closes in {count} min", "expired": "Expired. Close it and open it again.",
+    "opening": "Opening the tunnel…", "closing": "Closing…", "closed": "Not public", "failed": "It did not open", "stoppedByError": "The last attempt failed. Turn it on to try again."
+  },
+  "editor": {
+    "description": "Change how this app is published.", "missingName": "Type a name.",
+    "passwordHelp": "Leave it empty to let anyone with the link in.",
+    "restartNote": "The tunnel has to restart to apply this, and its address will change.",
+    "save": "Save", "saveAndRestart": "Save and restart", "remove": "Delete", "keep": "Cancel", "confirmRemoval": "Delete this app from LocalRun? Its public address stops working."
+  },
+  "machines": {
+    "add": "Add machine", "addDescription": "Publish apps that run on another computer in your network.", "agentOn": "Agent connected", "agentOff": "No agent",
+    "findApps": "Find apps", "terminal": "Terminal", "installAgent": "Install agent", "more": "More options for {name}", "rename": "Rename", "remove": "Remove",
+    "cpu": "CPU", "memory": "Memory", "disk": "Disk", "noApps": "No apps found on this machine.", "unknownApp": "Unknown app",
+    "scanFailed": "Could not look for apps", "saveFailed": "Could not save the change",
+    "confirmRemoval": "Remove {name}?", "removalNote": "LocalRun forgets this machine. Nothing is uninstalled from it.",
+    "withAgent": "With the agent", "beta": "Beta", "withAgentNote": "Run this on the other machine to see its usage, find its apps and open a terminal. Only on a network you trust.",
+    "system": "Operating system", "localhostNote": "Replace localhost with the address of this machine if you install it on another one.",
+    "byAddress": "Only its address", "byAddressNote": "Enough to publish its apps.", "address": "Address", "missingFields": "Type a name and an address.", "back": "Back to machines"
+  },
+  "terminal": { "connecting": "Connecting…", "connected": "Connected", "noAgent": "The agent is not connected" },
+  "logs": { "live": "Live", "connecting": "Connecting…", "search": "Search", "level": "Level", "all": "All levels", "info": "Info", "warning": "Warnings", "error": "Errors", "empty": "No activity yet.", "noMatches": "Nothing matches these filters." },
+  "settings": {
+    "appearance": "Appearance", "theme": "Theme", "system": "Same as system", "light": "Light", "dark": "Dark",
+    "providers": "Providers", "ready": "Ready", "notYet": "Not available yet",
+    "cloudflare": "Quick tunnels, without an account.", "pinggy": "Free tunnels of 60 minutes, without an account.",
+    "domainName": "Your own domain", "domain": "A fixed address on a domain you manage in Cloudflare.", "ngrok": "With your ngrok account.",
+    "version": "Version", "checking": "Looking for updates…", "checkFailed": "Could not look for updates.", "upToDate": "You have the latest version.", "newVersion": "Version {version} is available.",
+    "releaseNotes": "What is new", "howToUpdate": "Make a backup and run this in the folder where you cloned LocalRun:",
+    "account": "Account and help", "changePassword": "Change password with the reset token", "docs": "Documentation"
+  },
+  "access": {
+    "address": "your-app.trycloudflare.com", "signIn": "Sign in", "password": "Password", "wrongPassword": "That is not the password.", "forgot": "I forgot my password",
+    "newPassword": "New password", "confirmation": "Repeat the password", "passwordRule": "At least 8 characters.", "tooShort": "Use at least 8 characters.", "mismatch": "The passwords do not match."
+  },
+  "setup": {
+    "title": "Choose a password", "intro": "It protects this dashboard, which can publish anything that runs on your machine.", "submit": "Continue",
+    "saveToken": "Save your reset token", "tokenNote": "It is the only way back in if you forget the password. It is not shown again.", "copyToken": "Copy token", "download": "Download", "finish": "I saved it, continue"
+  },
+  "reset": { "title": "Change your password", "intro": "You need the reset token you saved during setup.", "token": "Reset token", "missingToken": "Type the reset token.", "submit": "Change password", "back": "Go back" },
+  "offline": { "title": "LocalRun is not answering", "note": "It may still be starting. If it does not come back in a minute, read its log:", "retry": "Try again" }
+}

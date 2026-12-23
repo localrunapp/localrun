@@ -1,44 +1,21 @@
-# LocalRun Frontend
+# LocalRun dashboard
 
-## 🏃 Desarrollo
-
-```bash
-pnpm install
-pnpm dev
-```
-
-**Acceso:** `http://localhost:3001`
-
-## 🚀 Producción
+Nuxt 4 and Nuxt UI, rendered in the browser (`ssr: false`). The Nuxt server delivers the files and forwards `/api/*` to the
+backend (`server/api/[...].ts`).
 
 ```bash
+make dev         # from the root of the repository: API and dashboard with hot reload
+pnpm typecheck
 pnpm build
-pnpm start
 ```
 
-**Acceso:** `http://localhost:3001`
+| What | Where |
+|------|-------|
+| Colours, fonts and the wire | `app/assets/css/main.css` |
+| Tunnels: list, start, stop, edit | `app/composables/useTunnels.ts`, `app/components/Tunnel*.vue` |
+| Machines and their live usage | `app/composables/useMachines.ts`, `app/components/MachineRow.vue` |
+| Session and API calls | `app/composables/useSession.ts`, `app/composables/useApi.ts` |
+| Text, in English and Spanish | `i18n/locales` |
 
-## 🐳 Docker
-
-```bash
-docker build -t localrun-frontend .
-docker run -p 3001:3001 -e API_URL=http://backend:8000 localrun-frontend
-```
-
-## 📝 Scripts Disponibles
-
-### Desarrollo
-- `pnpm dev` - Proxy automático (puerto 3001)
-- `pnpm dev:direct` - Sin proxy (puerto 3000)
-
-### Producción  
-- `pnpm start` - Proxy + build optimizado (puerto 3001)
-- `pnpm start:direct` - Solo build Nuxt (puerto 3000)
-
-## 🔧 Configuración
-
-- **Frontend interno:** localhost:3000
-- **Backend:** localhost:8000 (configurable con `API_URL`)
-- **Proxy público:** localhost:3001
-
-**Solo expón puerto 3001 con túneles** - oculta automáticamente el backend.
+The dashboard must work without internet access: fonts and icons are part of the build. An icon used inside a Nuxt UI component
+has to be listed in `icon.clientBundle.icons` (`nuxt.config.ts`).

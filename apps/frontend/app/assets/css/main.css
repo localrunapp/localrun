@@ -1,190 +1,95 @@
-@import "../css/fonts.css";
 @import "tailwindcss";
-@import "preline/variants.css";
-@plugin "@tailwindcss/forms";
-@plugin "@tailwindcss/aspect-ratio";
+@import "@nuxt/ui";
 
-@source "../../node_modules/preline/dist/*.js";
-@custom-variant dark (&:where(.dark, .dark *));
+@theme static {
+  --font-sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-/* Adds pointer cursor to buttons */
-@layer base {
-
-    button:not(:disabled),
-    [role="button"]:not(:disabled) {
-        cursor: pointer;
-    }
+  --color-signal-50: #eef1ff;
+  --color-signal-100: #dfe4ff;
+  --color-signal-200: #c5ceff;
+  --color-signal-300: #a3b0ff;
+  --color-signal-400: #8391ff;
+  --color-signal-500: #4a5eff;
+  --color-signal-600: #1f3dff;
+  --color-signal-700: #1a30d6;
+  --color-signal-800: #1a2aab;
+  --color-signal-900: #1b2884;
+  --color-signal-950: #11184f;
 }
 
-/* Defaults hover styles on all devices */
-@custom-variant hover (&:hover);
-@custom-variant dark (&:where(.dark, .dark *));
-
-/* Page transitions for auth forms */
-.form-slide-enter-active,
-.form-slide-leave-active {
-    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+@font-face {
+  font-family: 'Silkscreen';
+  src: url('~/assets/fonts/Silkscreen-Regular.ttf') format('truetype');
+  font-display: swap;
 }
 
-.form-slide-enter-from {
-    opacity: 0;
-    transform: translateX(30px) scale(0.98);
-    filter: blur(2px);
+:root {
+  --ui-primary: var(--color-signal-600);
+  --ui-radius: 0;
+  --machine: #eceef1;
+  --internet: var(--color-signal-600);
+  --on-internet-soft: #dbe1ff;
 }
 
-.form-slide-leave-to {
-    opacity: 0;
-    transform: translateX(-30px) scale(0.98);
-    filter: blur(2px);
+.dark {
+  --ui-primary: var(--color-signal-400);
+  --machine: #121317;
+  --internet: #1a2fd0;
 }
 
-.form-slide-enter-to,
-.form-slide-leave-from {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-    filter: blur(0);
+@theme inline {
+  --color-machine: var(--machine);
+  --color-internet: var(--internet);
+  --color-internet-soft: var(--on-internet-soft);
 }
 
-/* Auth content transitions - solo para el contenido dentro del layout */
-.auth-content-enter-active,
-.auth-content-leave-active {
-    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-.auth-content-enter-from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.98);
-}
-
-.auth-content-leave-to {
-    opacity: 0;
-    transform: translateY(-20px) scale(0.98);
-}
-
-.auth-content-enter-to,
-.auth-content-leave-from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-}
-
-/* Smooth transitions for form elements */
-input,
-button,
-label,
-p,
-h1 {
-    transition: all 0.3s ease;
-}
-
-/* :root {
-    --color-blue-600: oklch(59.74% 0.20429 256.048);
-} */
-
-/* font size global body*/
 body {
-    font-size: 13px;
+  background: var(--machine);
 }
 
-/* Custom scrollbar styles - thin and theme-aware */
-
-/* First: Set all scrollbars to thin with transparent track (internal scrollbars) */
-* {
-    scrollbar-width: thin;
-    scrollbar-color: rgb(203 213 225) transparent;
-    /* Light mode: gray-300 thumb, transparent track */
+.font-mono {
+  font-variant-ligatures: none;
 }
 
-.dark * {
-    scrollbar-color: rgb(71 85 105) transparent;
-    /* Dark mode: gray-600 thumb, transparent track */
+.wordmark {
+  font-family: 'Silkscreen', monospace;
 }
 
-/* Then: Override main window scrollbar (html/body) with colored track */
-html,
-body {
-    scrollbar-color: rgb(203 213 225) rgb(241 245 249);
-    /* Light mode: gray-300 thumb, gray-100 track */
+/* The page is the network: this machine on the left, the internet on the right */
+@media (width >= 64rem) {
+  .split {
+    background: linear-gradient(90deg, var(--machine) 50%, var(--internet) 50%) fixed;
+  }
 }
 
-.dark html,
-.dark body {
-    scrollbar-color: rgb(71 85 105) rgb(15 23 42);
-    /* Dark mode: gray-600 thumb, gray-950 track */
+/* Packets on the wire */
+.wire {
+  height: 4px;
+  background: repeating-linear-gradient(90deg, currentColor 0 8px, transparent 8px 16px) 0 0 / 16px 4px;
 }
 
-/* Webkit browsers (Chrome, Safari, Edge) */
-/* All scrollbars: set width */
-*::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+.wire-down {
+  width: 4px;
+  background: repeating-linear-gradient(180deg, currentColor 0 8px, transparent 8px 16px) 0 0 / 4px 16px;
 }
 
-/* All scrollbars: transparent track by default */
-*::-webkit-scrollbar-track {
-    background: transparent;
+.wire[data-live='true'] {
+  animation: packets 0.7s linear infinite;
 }
 
-/* All scrollbars: thumb styling */
-*::-webkit-scrollbar-thumb {
-    background-color: rgb(203 213 225);
-    /* Light mode: gray-300 */
-    border-radius: 4px;
-    border: 2px solid transparent;
-    background-clip: padding-box;
+.wire-down[data-live='true'] {
+  animation: packets-down 0.7s linear infinite;
 }
 
-*::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(148 163 184);
-    /* Light mode hover: gray-400 */
+@keyframes packets {
+  to { background-position: 16px 0; }
 }
 
-.dark *::-webkit-scrollbar-thumb {
-    background-color: rgb(71 85 105);
-    /* Dark mode: gray-600 */
+@keyframes packets-down {
+  to { background-position: 0 16px; }
 }
 
-.dark *::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(100 116 139);
-    /* Dark mode hover: gray-500 */
-}
-
-/* Override: Main window scrollbar (html/body) with colored track */
-html::-webkit-scrollbar-track,
-body::-webkit-scrollbar-track {
-    background: rgb(241 245 249);
-    /* Light mode: gray-100 */
-}
-
-.dark html::-webkit-scrollbar-track,
-.dark body::-webkit-scrollbar-track {
-    background: rgb(15 23 42);
-    /* Dark mode: gray-950 */
-}
-
-/* Page loader blur - para uso manual con usePageLoader */
-.page-loading-blur {
-    filter: blur(2px);
-    transition: filter 0.2s ease-out;
-}
-
-/* Page transitions - transiciones suaves solo al contenido de la página */
-.page-enter-active,
-.page-leave-active {
-    transition: all 0.2s ease-out;
-}
-
-.page-enter-from {
-    opacity: 0;
-    filter: blur(2px);
-}
-
-.page-leave-to {
-    opacity: 0;
-    filter: blur(2px);
-}
-
-.page-enter-to,
-.page-leave-from {
-    opacity: 1;
-    filter: blur(0px);
+@media (prefers-reduced-motion: reduce) {
+  .wire[data-live='true'], .wire-down[data-live='true'] { animation: none; }
 }

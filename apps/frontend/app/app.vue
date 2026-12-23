@@ -1,31 +1,15 @@
-<script setup>
-const isDark = useState("isDark");
+<script setup lang="ts">
+import * as uiLocales from '@nuxt/ui/locale'
 
-useHead({
-  titleTemplate: "%s - LocalRun",
-});
-
-useSeoMeta({
-  title: "LocalRun",
-  description:
-    "LocalRun - Secure local tunneling solution. Expose your local services to the internet with multiple provider support and built-in analytics.",
-  ogTitle: "LocalRun",
-  ogDescription:
-    "LocalRun - Secure local tunneling solution. Expose your local services to the internet with multiple provider support and built-in analytics.",
-  ogImage: "/dark.png",
-  ogUrl: "http://localhost:3000",
-  twitterTitle: "LocalRun",
-  twitterDescription:
-    "LocalRun - Secure local tunneling solution. Expose your local services to the internet with multiple provider support and built-in analytics.",
-  twitterImage: "/dark.png",
-  twitterCard: "summary_large_image",
-});
+const { locale } = useI18n()
+useHead({ htmlAttrs: { lang: locale } })
 </script>
 
 <template>
-  <NuxtLoadingIndicator />
-  <NuxtLayout>
-    <NuxtPage />
-  </NuxtLayout>
-  <Toast />
+  <UApp :locale="uiLocales[locale]">
+    <NuxtLoadingIndicator color="var(--ui-primary)" />
+    <NuxtLayout>
+      <NuxtPage />
+    </NuxtLayout>
+  </UApp>
 </template>

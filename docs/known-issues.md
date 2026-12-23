@@ -35,7 +35,7 @@ Found while making the critical flow work. None of them blocks setup â†’ login â
 - **Namecheap** has a driver but no settings page: its card leads to a 404.
 
 - Vue reports hydration mismatches on `/services`.
-- English and Spanish are mixed, the version in the header (`v1.0.0`) does not match the backend (`0.1.0`), and the
+- English and Spanish are mixed, and the
   services table overflows on narrow windows.
 - Icons, lodash and ApexCharts load from a CDN, so the portal looks broken without internet access.
 

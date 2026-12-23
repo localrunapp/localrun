@@ -62,7 +62,7 @@ onMounted(() => {
         <div class="flex items-center gap-x-2">
           <!-- Version -->
           <span class="text-xs text-gray-500 dark:text-gray-500 hidden sm:block">
-            v1.0.0
+            v0.2.0
           </span>
           
           <!-- Docs Link -->

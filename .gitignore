@@ -58,3 +58,11 @@ frontend/out/
 
 # Docker
 docker-compose.override.yml
+
+# Runtime data
+**/storage/
+**/database/*.db
+**/database/*.db-*
+**/database/analytics.json
+**/database/logs.json
+**/database/stats/

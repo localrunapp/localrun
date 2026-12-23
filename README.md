@@ -1,132 +1,70 @@
-# Localrun
+<p align="center">
+  <img src="docs/assets/icon-dark.png" alt="LocalRun" width="96">
+</p>
 
-Self-hosted tunnel management platform with DNS integration.
+# LocalRun
 
-## Quick Start
+Give your localhost a public address. LocalRun is a self-hosted dashboard that publishes local apps through Cloudflare quick
+tunnels or Pinggy, with an optional password on the link and no LocalRun account.
 
-### Using Docker (Recommended)
+![The services list, with two apps published through Cloudflare](apps/website/public/screenshots/services-light.webp)
 
-Pull and run the latest image from GitHub Container Registry:
-
-```bash
-docker run -d \
-  --name localrun \
-  --volume /var/run/docker.sock:/var/run/docker.sock \
-  --volume ~/.localrun:/app/storage \
-  --publish 8000:8000 \
-  --publish 3006:3006 \
-  ghcr.io/localrun-tech/portal:latest
-```
-
-Access the application:
-- **Frontend**: http://localhost:3006
-- **Backend API**: http://localhost:8000
-- **API Docs**: http://localhost:8000/docs
-
-### Environment Variables
+## Quick start (Docker)
 
 ```bash
-docker run -d \
-  --name localrun \
-  --volume /var/run/docker.sock:/var/run/docker.sock \
-  --volume ~/.localrun:/app/storage \
-  --publish 8000:8000 \
-  --publish 3006:3006 \
-  --env DATABASE_URL="sqlite:////app/storage/localrun.db" \
-  --env SECRET_KEY="your-secret-key-here" \
-  ghcr.io/localrun-tech/portal:latest
+git clone https://github.com/localrunapp/localrun.git
+cd localrun
+docker compose up -d
 ```
 
-### Building from Source
+| URL | What |
+|-----|------|
+| http://localhost:3006 | Dashboard |
+| http://localhost:8000/docs | REST API (OpenAPI) |
 
-```bash
-# Build the image
-docker build -t localrun-portal .
+The first visit opens the setup wizard; the user is `admin`. The portal needs the Docker socket to start tunnel
+containers; data and the generated JWT key live in the `localrun-data` volume.
 
-# Run locally built image
-docker run -d \
-  --name localrun \
-  --volume /var/run/docker.sock:/var/run/docker.sock \
-  --volume ~/.localrun:/app/storage \
-  --publish 8000:8000 \
-  --publish 3006:3006 \
-  localrun-portal
-```
-
-## GitHub Container Registry
-
-Yes, GitHub provides a free public container registry (ghcr.io). 
-
-**Note:** Docker requires token authentication for GitHub Container Registry (web login is not supported).
-
-### Quick Setup
-
-1. **Create Personal Access Token** (one-time setup):
-   - Visit: https://github.com/settings/tokens/new?scopes=write:packages
-   - Or go to: GitHub Settings → Developer settings → Personal access tokens → Tokens (classic)
-   - Click "Generate new token (classic)"
-   - Select scope: `write:packages` (and optionally `read:packages`, `delete:packages`)
-   - Generate and copy the token
-
-2. **Set token as environment variable:**
-   ```bash
-   export GITHUB_TOKEN=ghp_your_token_here
-   ```
-
-3. **Login and publish:**
-   ```bash
-   make docker-login
-   make publish
-   ```
-
-### Publishing Multi-Architecture Images
-
-For both ARM64 (Apple Silicon) and AMD64 (Intel) support:
-
-```bash
-# One-time setup
-make buildx-setup
-
-# Publish for both architectures
-make publish-multiarch
-```
-
-## Makefile Commands
-
-```bash
-make help              # Show all available commands
-make build             # Build Docker image locally
-make test              # Build and run test container
-make logs              # View logs from test container
-make stop              # Stop and remove test container
-make publish           # Build and publish to GitHub
-make publish-multiarch # Publish multi-architecture image
-make run               # Run published image from GitHub
-make clean             # Clean up local images and containers
-```
-
-## Docker Compose
-
-For development or production with custom configuration:
-
-```yaml
-version: '3.8'
-
-services:
-  portal:
-    image: ghcr.io/localrun-tech/portal:latest
-    ports:
-      - "8000:8000"
-      - "3006:3006"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ~/.localrun:/app/storage
-    environment:
-      - DATABASE_URL=sqlite:////app/storage/localrun.db
-      - SECRET_KEY=${SECRET_KEY}
-    restart: unless-stopped
-```
+Your own domain on Cloudflare and ngrok do not work yet: see [known issues](docs/known-issues.md) and the
+[roadmap](apps/website/content/en/5.project/2.roadmap.md). The full documentation is in
+[`apps/website/content`](apps/website/content/en), in English and Spanish.
 
 ## Development
 
-See `backend/README.md` and `frontend/README.md` for development setup.
+Requirements: [uv](https://docs.astral.sh/uv/), [pnpm](https://pnpm.io/) 9, Node 22, Docker.
+
+```bash
+make dev    # backend on :8000 and frontend on :3006, with hot reload
+make test   # backend tests
+make lint   # backend lint
+make build  # portal Docker image
+```
+
+`make help` lists every target. Each app also has its own README. To send a change, read
+[CONTRIBUTING.md](CONTRIBUTING.md); to report a vulnerability, [SECURITY.md](SECURITY.md).
+
+## Repository layout
+
+| Path | What | Stack |
+|------|------|-------|
+| `apps/backend` | Portal API: tunnels, services, servers, DNS | FastAPI, SQLModel, SQLite |
+| `apps/frontend` | Portal dashboard | Nuxt 4, Tailwind 4 |
+| `apps/cli` | `localrun` agent installed on each server (monitoring, terminal, service scan) | Node, OCLIF |
+| `apps/tunnel-agent` | Lightweight tunnel containers with metrics, one image per provider | Go |
+| `apps/website` | Website and documentation | Nuxt, Docus |
+| `docker/` | Portal image runtime (supervisord, entrypoint, healthcheck) | |
+| `docs/` | Specs, plans and assets | |
+
+## Releases
+
+Each app is released with its own tag:
+
+| Tag | Publishes |
+|-----|-----------|
+| `portal-vX.Y.Z` | `ghcr.io/localrunapp/portal` (amd64, arm64) |
+| `cli-vX.Y.Z` | CLI tarballs for macOS, Linux and Windows on the GitHub release |
+| `tunnel-agent-vX.Y.Z` | `ghcr.io/localrunapp/{cloudflared,ngrok,pinggy}` |
+
+## License
+
+[MIT](LICENSE)

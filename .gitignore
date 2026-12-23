@@ -66,3 +66,8 @@ docker-compose.override.yml
 **/database/analytics.json
 **/database/logs.json
 **/database/stats/
+
+# Native app
+/target/
+apps/desktop/node_modules/
+apps/desktop/src-tauri/gen/

@@ -11,7 +11,8 @@ quién puede entrar.
 
 | Tema | Decisión |
 |---|---|
-| Programa | Un solo binario en Go, con el panel adentro. Docker no es requisito |
+| Programa | Todo en Rust: un motor compartido (`crates/localrun-core`), el comando y la app. Docker no es requisito |
+| App | Tauri, un solo código para Mac, Linux y Windows. Sale primero en Mac |
 | Autonomía | Cada máquina guarda su configuración y abre sus túneles. Ninguna depende de otra |
 | Unión | En una dirección: el Mac administra el `nuc`, no al revés |
 | Visibilidad | Privada, Mi red o Internet. Toda app parte privada |
@@ -51,8 +52,9 @@ El panel hace lo mismo que la terminal: apps agrupadas por máquina, cada una co
 
 - **Detección:** procesos que escuchan en un puerto y, si hay Docker y la persona lo permite, contenedores. Una app se reconoce
   por su proceso o contenedor, no por su puerto.
-- **Internet:** `cloudflared` como proceso vigilado, que LocalRun descarga y verifica; Pinggy por SSH desde Go. Todo pasa por el
-  proxy que ya existe en `apps/tunnel-agent` (contraseña y métricas).
+- **Internet:** `cloudflared` como proceso vigilado, que LocalRun descarga y verifica; Pinggy por SSH desde Rust. Todo pasa por un
+  proxy propio (contraseña y métricas). Si LocalRun muere, `cloudflared` se cierra con él. La dirección se entrega cuando ya existe
+  en internet, no antes: abrirla muy pronto hace que el equipo recuerde que no existe.
 - **Mi red:** el nodo anuncia `nombre.local` y reenvía a la app. Va sin HTTPS. Usa el puerto 80 si está libre; si no, otro.
 - **Unión:** los nodos se descubren en la red y se unen con un código de un solo uso que vence. Una máquina de otra ubicación se
   agrega con su dirección de Tailscale; no construimos una VPN.
@@ -111,7 +113,7 @@ En un Mac, el botón pide elegir una de las máquinas Linux unidas.
 
 Cada una se puede usar por sí sola.
 
-1. **Motor mínimo:** `localrun 5173` en Go, con Cloudflare, sin Docker. Se compila para los tres sistemas desde el inicio.
+1. **Motor mínimo:** `localrun 5173`, con Cloudflare, sin Docker. Se compila para los tres sistemas desde el inicio.
 2. **App de Mac:** detecta las apps, las publica con un interruptor y muestra el panel. Es la primera versión para el público.
 3. **Servidores Linux:** instalación en una línea o desde la app, y unión de máquinas.
 4. **MCP**, que alcanza todas las máquinas unidas.
@@ -123,7 +125,7 @@ La app necesita una cuenta de desarrollador de Apple para abrirse sin advertenci
 ## Qué pasa con lo actual
 
 - `apps/frontend`: se adapta a la vista por máquinas.
-- `apps/tunnel-agent`: su proxy pasa al nuevo programa.
+- `apps/tunnel-agent` (Go): se reescribe en Rust. Son 535 líneas.
 - `apps/backend` (Python) y `apps/cli` (Node): se retiran al terminar la etapa 3. La 0.3.0 sigue disponible hasta entonces.
 
 ## Fuera de alcance
@@ -132,7 +134,6 @@ Catálogo de apps, VPN propia y permisos entre varias personas.
 
 ## Por resolver
 
-- Con qué se construye la app: una base común para los tres sistemas (como Wails, en Go) o Swift en Mac. Se decide con un
-  prototipo en la etapa 2.
+- En Windows, cómo cerrar `cloudflared` si LocalRun muere de golpe.
 - Dominio propio con direcciones fijas: en qué etapa entra.
 - Plan de pago: qué incluye con este modelo.

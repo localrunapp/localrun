@@ -1,0 +1,17 @@
+[package]
+name = "localrun-cli"
+description = "Give your localhost a public address"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "localrun"
+path = "src/main.rs"
+
+[dependencies]
+arboard.workspace = true
+clap = { version = "4", features = ["derive"] }
+localrun-core.workspace = true
+tokio.workspace = true

@@ -19,6 +19,20 @@ quién puede entrar.
 | Dokploy | Un botón de instalación propio |
 | Imagen Docker | Opcional: el mismo binario empaquetado, para NAS y Compose |
 
+## Instalación
+
+| Sistema | Cómo se instala | Qué se ve |
+|---|---|---|
+| Mac | App `.dmg` | Barra de menú y panel en una ventana |
+| Servidor Linux | Una línea en la terminal, o desde la app por SSH | Se administra desde la app o el panel web |
+| Linux de escritorio | La misma app | Bandeja del sistema y panel |
+| Windows | Instalador | Bandeja del sistema y panel |
+
+La app trae el programa adentro e instala el comando `localrun`. No hace falta terminal ni Docker. Agregar un servidor desde la app
+pide su dirección y usa las claves SSH que la persona ya tiene.
+
+La app es una capa delgada: el motor corre como servicio y sigue publicando aunque se cierre la ventana.
+
 ## Uso diario
 
 ```text
@@ -97,26 +111,28 @@ En un Mac, el botón pide elegir una de las máquinas Linux unidas.
 
 Cada una se puede usar por sí sola.
 
-1. **`localrun 5173`** en Go: Cloudflare sin Docker, contraseña, en Mac y Linux.
-2. **Servicio, detección, panel y visibilidad.** Reemplaza la 0.3.0 en una máquina.
-3. **MCP** en esa máquina.
-4. **Unir máquinas.** El MCP las alcanza a todas.
-5. **Botón de Dokploy.**
-6. **App de Mac:** barra de menú y el mismo panel.
+1. **Motor mínimo:** `localrun 5173` en Go, con Cloudflare, sin Docker. Se compila para los tres sistemas desde el inicio.
+2. **App de Mac:** detecta las apps, las publica con un interruptor y muestra el panel. Es la primera versión para el público.
+3. **Servidores Linux:** instalación en una línea o desde la app, y unión de máquinas.
+4. **MCP**, que alcanza todas las máquinas unidas.
+5. **Botón de Dokploy** en los servidores Linux.
+6. **Windows y Linux de escritorio.**
 
-El botón de Dokploy no depende del MCP ni de la unión: puede adelantarse a la etapa 3.
+La app necesita una cuenta de desarrollador de Apple para abrirse sin advertencias. Hasta tenerla se prueba sin firmar.
 
 ## Qué pasa con lo actual
 
 - `apps/frontend`: se adapta a la vista por máquinas.
 - `apps/tunnel-agent`: su proxy pasa al nuevo programa.
-- `apps/backend` (Python) y `apps/cli` (Node): se retiran al terminar las etapas 2 y 4. La 0.3.0 sigue disponible hasta entonces.
+- `apps/backend` (Python) y `apps/cli` (Node): se retiran al terminar la etapa 3. La 0.3.0 sigue disponible hasta entonces.
 
 ## Fuera de alcance
 
-Catálogo de apps, VPN propia, permisos entre varias personas y Windows en la primera versión.
+Catálogo de apps, VPN propia y permisos entre varias personas.
 
 ## Por resolver
 
+- Con qué se construye la app: una base común para los tres sistemas (como Wails, en Go) o Swift en Mac. Se decide con un
+  prototipo en la etapa 2.
 - Dominio propio con direcciones fijas: en qué etapa entra.
 - Plan de pago: qué incluye con este modelo.

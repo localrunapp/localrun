@@ -1,0 +1,36 @@
+# Known issues
+
+Found while making the critical flow work. None of them blocks setup → login → Cloudflare quick tunnel → stop.
+
+## Security
+
+- **Agents register without a credential.** `/ws/agent`, `/agent/handshake` and `/agent/servers/{id}/terminal` accept any
+  client that reaches port 8000, so a fake agent can appear in the portal or replace a real one. It needs an enrolment
+  token shared by the portal and `apps/cli`.
+- **Metric ingestion is open.** `/api/metrics/ingest`, `/analytics/*` and the healthcheck reports accept anonymous data,
+  and `DELETE /analytics/cleanup` needs no login.
+- **CORS allows every origin** (`main.py`).
+
+## Tunnels
+
+- **ngrok:** the driver remembers its tunnels only in memory and a new driver is created per request, so stopping one may
+  not remove its container. Not tested against a real ngrok account.
+- **Named Cloudflare tunnels:** the ingress rules (`managed_rules`) live in memory and are lost when the backend restarts.
+  Not tested with a real account; state sync skips them.
+- **Pinggy** has not been tested end to end.
+- **Metrics need host port 8000.** Tunnel containers report to `host.docker.internal:8000`; publishing the backend on
+  another port leaves the metrics empty.
+- `TunnelAgentService` (`app/infrastructure`) duplicates the drivers and nothing uses it.
+
+## Frontend
+
+- Vue reports hydration mismatches on `/services`.
+- English and Spanish are mixed, the version in the header (`v1.0.0`) does not match the backend (`0.1.0`), and the
+  services table overflows on narrow windows.
+- Icons, lodash and ApexCharts load from a CDN, so the portal looks broken without internet access.
+
+## Repository
+
+- About 200 ruff warnings beyond the rules that CI enforces.
+- `apps/frontend/README.md` mentions port 3001.
+- The CLI is still released from `localrunapp/cli-agent`.

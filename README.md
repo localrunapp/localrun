@@ -12,7 +12,7 @@ manage their DNS from one dashboard.
 ```bash
 git clone https://github.com/localrunapp/localrun.git
 cd localrun
-JWT_SECRET_KEY=$(openssl rand -hex 32) docker compose up -d
+docker compose up -d
 ```
 
 | URL | What |
@@ -21,7 +21,7 @@ JWT_SECRET_KEY=$(openssl rand -hex 32) docker compose up -d
 | http://localhost:8000/docs | REST API (OpenAPI) |
 
 The first visit opens the setup wizard. The portal needs the Docker socket to start tunnel
-containers; data lives in the `localrun-data` volume.
+containers; data and the generated JWT key live in the `localrun-data` volume.
 
 ## Development
 

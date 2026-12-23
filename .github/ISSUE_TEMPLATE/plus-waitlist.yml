@@ -1,0 +1,28 @@
+name: Plus waitlist
+description: Tell us you would use the Plus plan. It is not built yet.
+title: "Plus waitlist"
+body:
+  - type: markdown
+    attributes:
+      value: This issue is public and does not commit you to anything. Please do not include your email.
+  - type: checkboxes
+    id: features
+    attributes:
+      label: What would you pay for?
+      options:
+        - label: Alerts when a tunnel goes down
+        - label: Encrypted backup and restore
+        - label: A fixed subdomain without buying a domain
+  - type: dropdown
+    id: price
+    attributes:
+      label: Does US$3 a month seem fair?
+      options:
+        - "Yes"
+        - I would pay more
+        - Only if it were cheaper
+        - I would not pay
+  - type: textarea
+    id: use
+    attributes:
+      label: What do you use tunnels for?

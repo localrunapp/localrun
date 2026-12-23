@@ -4,8 +4,10 @@
 
 # LocalRun
 
-Self-hosted tunnel manager: expose local services through Cloudflare, ngrok or Pinggy and
-manage their DNS from one dashboard.
+Give your localhost a public address. LocalRun is a self-hosted dashboard that publishes local apps through Cloudflare quick
+tunnels or Pinggy, with an optional password on the link and no LocalRun account.
+
+![The services list, with two apps published through Cloudflare](apps/website/public/screenshots/services-light.webp)
 
 ## Quick start (Docker)
 
@@ -20,8 +22,12 @@ docker compose up -d
 | http://localhost:3006 | Dashboard |
 | http://localhost:8000/docs | REST API (OpenAPI) |
 
-The first visit opens the setup wizard. The portal needs the Docker socket to start tunnel
+The first visit opens the setup wizard; the user is `admin`. The portal needs the Docker socket to start tunnel
 containers; data and the generated JWT key live in the `localrun-data` volume.
+
+Your own domain on Cloudflare and ngrok do not work yet: see [known issues](docs/known-issues.md) and the
+[roadmap](apps/website/content/en/5.project/2.roadmap.md). The full documentation is in
+[`apps/website/content`](apps/website/content/en), in English and Spanish.
 
 ## Development
 
@@ -34,7 +40,8 @@ make lint   # backend lint
 make build  # portal Docker image
 ```
 
-`make help` lists every target. Each app also has its own README.
+`make help` lists every target. Each app also has its own README. To send a change, read
+[CONTRIBUTING.md](CONTRIBUTING.md); to report a vulnerability, [SECURITY.md](SECURITY.md).
 
 ## Repository layout
 
@@ -44,7 +51,7 @@ make build  # portal Docker image
 | `apps/frontend` | Portal dashboard | Nuxt 4, Tailwind 4 |
 | `apps/cli` | `localrun` agent installed on each server (monitoring, terminal, service scan) | Node, OCLIF |
 | `apps/tunnel-agent` | Lightweight tunnel containers with metrics, one image per provider | Go |
-| `apps/website` | Project website | Nuxt |
+| `apps/website` | Website and documentation | Nuxt, Docus |
 | `docker/` | Portal image runtime (supervisord, entrypoint, healthcheck) | |
 | `docs/` | Specs, plans and assets | |
 

@@ -1,87 +1,55 @@
-// https://nuxt.com/docs/api/configuration/nuxt-config
-import tailwindcss from "@tailwindcss/vite";
-
 export default defineNuxtConfig({
-  ssr: true,
+  modules: ['@nuxt/ui', '@nuxtjs/i18n'],
+  // Every screen needs a session, so there is nothing to gain from rendering on the server
+  ssr: false,
+  compatibilityDate: '2025-12-01',
+  devtools: { enabled: false },
+  css: ['~/assets/css/main.css'],
   runtimeConfig: {
-    // Server-only config (not exposed to client)
-    // Development: localhost:8000 (frontend runs locally, not in Docker)
-    // Production: localrun-backend:8000 (both in Docker network)
     backendInternalUrl: process.env.BACKEND_INTERNAL_URL || 'http://localhost:8000', // NUXT_BACKEND_INTERNAL_URL at runtime
     public: {
-      appName: 'LocalRun',
-      apiBaseUrl: '',
-      wsBaseUrl: ''
-    }
+      wsBaseUrl: '',
+    },
   },
-  compatibilityDate: '2024-11-01',
-  devtools: { enabled: true },
   app: {
     head: {
       title: 'LocalRun',
-      script: [
-        { innerHTML: `console.log('LocalRun - Secure Local Tunneling');` },
-        {
-          src: '/init-theme.js',
-          tagPosition: 'head',
-        },
-        // Lodash (required by Preline helper)
-        {
-          src: 'https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js',
-          tagPosition: 'bodyClose'
-        },
-        // ApexCharts
-        {
-          src: 'https://cdn.jsdelivr.net/npm/apexcharts@3.45.1/dist/apexcharts.min.js',
-          tagPosition: 'bodyClose'
-        },
-        // Preline ApexCharts Helper
-        {
-          src: '/preline/helper-apexcharts.js',
-          tagPosition: 'bodyClose'
-        }
-      ],
-      link: [
-        { rel: 'icon', href: '/favicon.png' },
-        {
-          rel: 'stylesheet',
-          href: 'https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css',
-        },
-        // ApexCharts CSS
-        {
-          rel: 'stylesheet',
-          href: 'https://cdn.jsdelivr.net/npm/apexcharts@3.45.1/dist/apexcharts.css'
-        }
-      ],
-      bodyAttrs: {
-        class: 'bg-gray-50'
-      }
+      titleTemplate: '%s · LocalRun',
+      link: [{ rel: 'icon', href: '/favicon.png' }],
+      meta: [{ name: 'robots', content: 'noindex' }],
     },
-    pageTransition: {
-      name: 'page',
-      mode: 'out-in',
-      duration: 200
-    }
   },
-  css: ['~/assets/css/main.css'],
-  modules: ['@pinia/nuxt', '@nuxt/image', '@nuxtjs/seo', '@nuxtjs/i18n', '@nuxt/icon'],
-  nitro: {
-    devServer: {
-      host: '127.0.0.1',
-      port: 3000
-    }
+  routeRules: {
+    '/services/**': { redirect: '/' },
+    '/analytics': { redirect: '/' },
+    '/domains': { redirect: '/' },
+    '/providers/**': { redirect: '/settings' },
+    '/servers': { redirect: '/machines' },
   },
-  vite: {
-    plugins: [
-      tailwindcss(),
+  // Fonts and icons are bundled: the portal has to work without internet access
+  fonts: {
+    families: [
+      { name: 'Schibsted Grotesk', provider: 'google', weights: [400, 500, 600, 700, 800] },
+      { name: 'JetBrains Mono', provider: 'google', weights: [400, 500, 700] },
     ],
-    server: {
-      host: '127.0.0.1', // Solo localhost
-      port: 3000
-    }
+  },
+  icon: {
+    provider: 'server',
+    localApiEndpoint: '/_icons',
+    fallbackToApi: false,
+    clientBundle: {
+      scan: true,
+      // Used inside Nuxt UI components, where the scan does not look
+      icons: ['lucide:check', 'lucide:chevron-down', 'lucide:loader-circle', 'lucide:x'],
+    },
   },
   i18n: {
-    locales: ['en', 'es'],
+    strategy: 'no_prefix',
     defaultLocale: 'en',
+    locales: [
+      { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
+      { code: 'es', language: 'es-419', name: 'Español', file: 'es.json' },
+    ],
+    detectBrowserLanguage: { useCookie: true, cookieKey: 'locale' },
   },
 })

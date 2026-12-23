@@ -24,7 +24,7 @@ const en = {
       },
     ],
   },
-  screenshot: 'The services list in LocalRun: two apps published through Cloudflare, one with a password, and a stopped Pinggy tunnel.',
+  screenshot: 'The Tunnels page in LocalRun: your machine on the left, the internet on the right, and two published apps joined by a dashed line.',
   uses: {
     title: 'For the moments localhost is not enough',
     items: [
@@ -39,7 +39,7 @@ const en = {
     columns: [
       { name: 'Tested', items: ['Cloudflare quick tunnels', 'Pinggy tunnels', 'Password on the public link', 'Start, stop and state sync', 'Live logs', 'REST API'] },
       { name: 'Beta', items: ['Agent for other machines', 'Browser terminal', 'Traffic metrics'] },
-      { name: 'Next', items: ['Your own domain and DNS', 'ngrok', 'MCP, so AI agents can publish an app', 'New dashboard interface', 'Enrolment token for agents'] },
+      { name: 'Next', items: ['Your own domain and DNS', 'ngrok', 'MCP, so AI agents can publish an app', 'Enrolment token for agents'] },
     ],
     link: 'See the roadmap',
   },
@@ -107,7 +107,7 @@ const es: typeof en = {
       },
     ],
   },
-  screenshot: 'La lista de servicios de LocalRun: dos apps publicadas con Cloudflare, una con contraseña, y un túnel de Pinggy detenido.',
+  screenshot: 'La página Túneles de LocalRun: tu máquina a la izquierda, internet a la derecha y dos apps publicadas unidas por una línea punteada.',
   uses: {
     title: 'Para cuando localhost no alcanza',
     items: [
@@ -122,7 +122,7 @@ const es: typeof en = {
     columns: [
       { name: 'Probado', items: ['Túneles rápidos de Cloudflare', 'Túneles de Pinggy', 'Contraseña en el enlace público', 'Iniciar, detener y sincronizar', 'Logs en vivo', 'API REST'] },
       { name: 'Beta', items: ['Agente para otras máquinas', 'Terminal en el navegador', 'Métricas de tráfico'] },
-      { name: 'Lo que viene', items: ['Tu propio dominio y DNS', 'ngrok', 'MCP, para que un agente de IA publique una app', 'Nueva interfaz del panel', 'Token de registro para los agentes'] },
+      { name: 'Lo que viene', items: ['Tu propio dominio y DNS', 'ngrok', 'MCP, para que un agente de IA publique una app', 'Token de registro para los agentes'] },
     ],
     link: 'Ver el roadmap',
   },

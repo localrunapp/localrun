@@ -12,7 +12,7 @@ const option = computed(() => copy.value.picker.options[selected.value]!)
         :key="item.id"
         type="button"
         :aria-pressed="index === selected"
-        class="rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        class="rounded-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         :class="index === selected ? 'bg-inverted text-inverted' : 'text-toned ring-1 ring-inset ring-accented hover:bg-elevated'"
         @click="selected = index"
       >

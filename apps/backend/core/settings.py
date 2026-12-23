@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "Localrun"
-    app_version: str = "0.2.0"
+    app_version: str = "0.3.0"
     app_env: str = "development"
     app_host: str = "0.0.0.0"
     app_port: int = 8000

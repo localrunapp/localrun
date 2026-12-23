@@ -1,0 +1,61 @@
+{
+  "nav": { "label": "Principal", "home": "LocalRun, inicio", "tunnels": "Túneles", "machines": "Máquinas", "logs": "Registros", "settings": "Ajustes", "language": "Idioma", "light": "Usar tema claro", "dark": "Usar tema oscuro", "signOut": "Cerrar sesión" },
+  "error": { "notFound": "Esta página no existe", "unexpected": "Algo salió mal", "home": "Ir a los túneles" },
+  "copy": { "done": "Copiado", "failed": "No se pudo copiar. Selecciona el texto y cópialo a mano.", "command": "Copiar comando" },
+  "password": { "show": "Mostrar contraseña", "hide": "Ocultar contraseña" },
+  "composer": {
+    "port": "Puerto", "provider": "Proveedor", "protect": "Pedir contraseña", "password": "Contraseña para las visitas", "name": "Nombre", "optional": "Opcional",
+    "machine": "Corre en", "thisMachine": "Esta máquina", "defaultName": "Puerto {port}", "publish": "Publicar",
+    "hint": "Escribe el puerto que usa tu app. Recibes una dirección pública que cualquiera con el enlace puede abrir.",
+    "cloudflareNote": "No necesita cuenta. La dirección cambia cada vez que lo abres.",
+    "pinggyNote": "Dura 60 minutos. La dirección muestra tu IP pública.",
+    "badPort": "Escribe un puerto entre 1 y 65535.", "taken": "“{name}” ya usa ese puerto.", "missingPassword": "Escribe una contraseña para las visitas."
+  },
+  "tunnels": {
+    "yourApps": "Tus apps", "live": "Nada público | 1 dirección pública | {count} direcciones públicas",
+    "empty": "Aún no publicas nada. Inicia una app en esta máquina y escribe su puerto arriba.",
+    "unreachable": "LocalRun no responde. Revisa que su contenedor esté corriendo."
+  },
+  "tunnel": {
+    "toggle": "Publicar {name}", "edit": "Editar {name}", "copy": "Copiar dirección", "qr": "Mostrar código QR", "qrLabel": "Código QR de {address}",
+    "protected": "Con contraseña", "minutesLeft": "Se cierra en {count} min", "expired": "Venció. Ciérralo y vuelve a abrirlo.",
+    "opening": "Abriendo el túnel…", "closing": "Cerrando…", "closed": "No es público", "failed": "No se pudo abrir", "stoppedByError": "El último intento falló. Actívalo para probar de nuevo."
+  },
+  "editor": {
+    "description": "Cambia cómo se publica esta app.", "missingName": "Escribe un nombre.",
+    "passwordHelp": "Déjala vacía para que entre cualquiera con el enlace.",
+    "restartNote": "El túnel debe reiniciarse para aplicar el cambio, y su dirección será otra.",
+    "save": "Guardar", "saveAndRestart": "Guardar y reiniciar", "remove": "Eliminar", "keep": "Cancelar", "confirmRemoval": "¿Eliminar esta app de LocalRun? Su dirección pública dejará de funcionar."
+  },
+  "machines": {
+    "add": "Agregar máquina", "addDescription": "Publica apps que corren en otro computador de tu red.", "agentOn": "Agente conectado", "agentOff": "Sin agente",
+    "findApps": "Buscar apps", "terminal": "Terminal", "installAgent": "Instalar agente", "more": "Más opciones de {name}", "rename": "Cambiar nombre", "remove": "Quitar",
+    "cpu": "CPU", "memory": "Memoria", "disk": "Disco", "noApps": "No se encontraron apps en esta máquina.", "unknownApp": "App desconocida",
+    "scanFailed": "No se pudo buscar apps", "saveFailed": "No se pudo guardar el cambio",
+    "confirmRemoval": "¿Quitar {name}?", "removalNote": "LocalRun olvida esta máquina. No se desinstala nada en ella.",
+    "withAgent": "Con el agente", "beta": "Beta", "withAgentNote": "Ejecuta esto en la otra máquina para ver su uso, encontrar sus apps y abrir una terminal. Solo en una red de confianza.",
+    "system": "Sistema operativo", "localhostNote": "Si lo instalas en otra máquina, reemplaza localhost por la dirección de esta.",
+    "byAddress": "Solo su dirección", "byAddressNote": "Basta para publicar sus apps.", "address": "Dirección", "missingFields": "Escribe un nombre y una dirección.", "back": "Volver a máquinas"
+  },
+  "terminal": { "connecting": "Conectando…", "connected": "Conectado", "noAgent": "El agente no está conectado" },
+  "logs": { "live": "En vivo", "connecting": "Conectando…", "search": "Buscar", "level": "Nivel", "all": "Todos los niveles", "info": "Información", "warning": "Advertencias", "error": "Errores", "empty": "Aún no hay actividad.", "noMatches": "Nada coincide con estos filtros." },
+  "settings": {
+    "appearance": "Apariencia", "theme": "Tema", "system": "Igual que el sistema", "light": "Claro", "dark": "Oscuro",
+    "providers": "Proveedores", "ready": "Listo", "notYet": "Aún no disponible",
+    "cloudflare": "Túneles rápidos, sin cuenta.", "pinggy": "Túneles gratis de 60 minutos, sin cuenta.",
+    "domainName": "Tu propio dominio", "domain": "Una dirección fija en un dominio que administras en Cloudflare.", "ngrok": "Con tu cuenta de ngrok.",
+    "version": "Versión", "checking": "Buscando actualizaciones…", "checkFailed": "No se pudo buscar actualizaciones.", "upToDate": "Tienes la última versión.", "newVersion": "La versión {version} está disponible.",
+    "releaseNotes": "Qué hay de nuevo", "howToUpdate": "Haz un respaldo y ejecuta esto en la carpeta donde clonaste LocalRun:",
+    "account": "Cuenta y ayuda", "changePassword": "Cambiar contraseña con el token de recuperación", "docs": "Documentación"
+  },
+  "access": {
+    "address": "tu-app.trycloudflare.com", "signIn": "Entrar", "password": "Contraseña", "wrongPassword": "Esa no es la contraseña.", "forgot": "Olvidé mi contraseña",
+    "newPassword": "Nueva contraseña", "confirmation": "Repite la contraseña", "passwordRule": "Al menos 8 caracteres.", "tooShort": "Usa al menos 8 caracteres.", "mismatch": "Las contraseñas no coinciden."
+  },
+  "setup": {
+    "title": "Elige una contraseña", "intro": "Protege este panel, que puede publicar cualquier cosa que corra en tu máquina.", "submit": "Continuar",
+    "saveToken": "Guarda tu token de recuperación", "tokenNote": "Es la única forma de volver a entrar si olvidas la contraseña. No se muestra otra vez.", "copyToken": "Copiar token", "download": "Descargar", "finish": "Ya lo guardé, continuar"
+  },
+  "reset": { "title": "Cambia tu contraseña", "intro": "Necesitas el token de recuperación que guardaste al configurar LocalRun.", "token": "Token de recuperación", "missingToken": "Escribe el token de recuperación.", "submit": "Cambiar contraseña", "back": "Volver" },
+  "offline": { "title": "LocalRun no responde", "note": "Puede que aún esté iniciando. Si no vuelve en un minuto, revisa su registro:", "retry": "Reintentar" }
+}

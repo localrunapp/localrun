@@ -36,3 +36,20 @@ def test_socket_accepts_a_valid_token(client, auth_headers, path):
 )
 def test_endpoint_requires_login(client, completed_setup, method, path):
     assert client.request(method, path).status_code in (401, 403)
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        ("GET", "/analytics/tunnel/any"),
+        ("GET", "/analytics/tunnel/any/realtime"),
+        ("DELETE", "/analytics/cleanup"),
+    ],
+)
+def test_tunnel_analytics_require_login(client, method, path):
+    assert client.request(method, path).status_code == 401
+
+
+def test_cloudflare_token_is_not_accepted_in_the_url(client, auth_headers):
+    response = client.post("/providers/cloudflare/test?token=secret", headers=auth_headers)
+    assert response.status_code == 422

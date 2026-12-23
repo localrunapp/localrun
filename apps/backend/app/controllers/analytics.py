@@ -8,6 +8,7 @@ from typing import Optional
 from datetime import datetime
 
 from app.services.analytics_service import AnalyticsService
+from core.auth import get_current_user
 
 
 router = APIRouter(prefix="/analytics", tags=["Analytics"])
@@ -111,7 +112,7 @@ async def log_batch(batch: dict):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/tunnel/{tunnel_id}")
+@router.get("/tunnel/{tunnel_id}", dependencies=[Depends(get_current_user)])
 async def get_tunnel_analytics(tunnel_id: str, hours: int = 24) -> AnalyticsResponse:
     """
     Obtener analytics de un túnel
@@ -131,7 +132,7 @@ async def get_tunnel_analytics(tunnel_id: str, hours: int = 24) -> AnalyticsResp
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/tunnel/{tunnel_id}/realtime")
+@router.get("/tunnel/{tunnel_id}/realtime", dependencies=[Depends(get_current_user)])
 async def get_realtime_analytics(tunnel_id: str, minutes: int = 5):
     """
     Obtener analytics en tiempo real
@@ -151,7 +152,7 @@ async def get_realtime_analytics(tunnel_id: str, minutes: int = 5):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.delete("/cleanup")
+@router.delete("/cleanup", dependencies=[Depends(get_current_user)])
 async def cleanup_old_analytics(days: int = 30):
     """
     Limpiar datos antiguos de analytics

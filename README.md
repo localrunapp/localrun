@@ -7,7 +7,7 @@
 Give your localhost a public address. LocalRun is a self-hosted dashboard that publishes local apps through Cloudflare quick
 tunnels or Pinggy, with an optional password on the link and no LocalRun account.
 
-![The services list, with two apps published through Cloudflare](apps/website/public/screenshots/services-light.webp)
+![The Tunnels page: your machine on the left, the public addresses on the right](apps/website/public/screenshots/tunnels-light.webp)
 
 ## Quick start (Docker)
 
@@ -22,7 +22,7 @@ docker compose up -d
 | http://localhost:3006 | Dashboard |
 | http://localhost:8000/docs | REST API (OpenAPI) |
 
-The first visit opens the setup wizard; the user is `admin`. The portal needs the Docker socket to start tunnel
+The first visit asks you to choose a password. The portal needs the Docker socket to start tunnel
 containers; data and the generated JWT key live in the `localrun-data` volume.
 
 Your own domain on Cloudflare and ngrok do not work yet: see [known issues](docs/known-issues.md) and the

@@ -5,7 +5,7 @@ Provider management controller - Simplified singleton model
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Body, Depends, HTTPException, status
 from sqlmodel import Session, select
 
 from app.models.provider import Provider
@@ -292,7 +292,7 @@ class ProvidersController:
 
     async def test_cloudflare_token(
         self,
-        token: str,
+        token: str = Body(..., embed=True),
         current_user: User = Depends(get_current_user),
     ) -> Dict[str, Any]:
         """Test Cloudflare API token"""

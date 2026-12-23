@@ -91,6 +91,10 @@ class CloudflaredHTTPDriver(AbstractTunnelDriver):
             )
 
             if is_named_tunnel:
+                if config.password:
+                    raise TunnelCreationException(
+                        "Tunnels on your own domain do not support password protection yet", provider="cloudflare"
+                    )
                 # Inicializar túnel si es necesario (SOLO para Named Tunnels)
                 await self._ensure_tunnel_initialized()
 
@@ -263,6 +267,8 @@ class CloudflaredHTTPDriver(AbstractTunnelDriver):
             
             # Agregar configuración de healthcheck si está disponible
             if config:
+                if config.password:
+                    environment["TUNNEL_PASSWORD"] = config.password
                 environment["HEALTHCHECK_ENABLED"] = str(config.healthcheck_enabled).lower()
                 environment["HEALTHCHECK_PATH"] = config.healthcheck_path
                 environment["HEALTHCHECK_TIMEOUT"] = str(config.healthcheck_timeout)

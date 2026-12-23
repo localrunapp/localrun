@@ -116,6 +116,7 @@ class TunnelService:
             protocol=service.protocol,
             host=service.host or "localhost",
             service_id=str(service.id),  # Add service ID for container labeling
+            password=service.tunnel_password,
             healthcheck_enabled=service.healthcheck_enabled,
             healthcheck_path=service.healthcheck_path,
             healthcheck_timeout=service.healthcheck_timeout,
@@ -141,6 +142,7 @@ class TunnelService:
             domain=service.domain,
             subdomain=service.subdomain,
             service_id=str(service.id),
+            password=service.tunnel_password,
             healthcheck_enabled=service.healthcheck_enabled,
             healthcheck_path=service.healthcheck_path,
             healthcheck_timeout=service.healthcheck_timeout,

@@ -23,6 +23,10 @@ from core.tunnel_driver import (
 
 logger = logging.getLogger(__name__)
 
+# Free: xxx.run.pinggy-free.link, xxx.free.pinggy.net, xxx.a.free.pinggy.link. Paid: xxx.a.pinggy.link.
+# The banner also links to dashboard.pinggy.io, which is not a tunnel.
+PUBLIC_URL = re.compile(r"(?:https?|tcp)://[a-zA-Z0-9.-]+\.pinggy(?:-free)?\.(?:link|net)(?::\d+)?")
+
 
 class PinggyDriver(AbstractTunnelDriver):
     """
@@ -90,6 +94,8 @@ class PinggyDriver(AbstractTunnelDriver):
                 "TARGET_HOST": host,
                 "TUNNEL_ID": f"pinggy-{port}",
             }
+            if config.password:
+                environment["TUNNEL_PASSWORD"] = config.password
 
             # Create and run container
             container = await self._create_pinggy_container(
@@ -97,7 +103,11 @@ class PinggyDriver(AbstractTunnelDriver):
             )
 
             # Wait for Pinggy to be ready and get public URL
-            public_url = await self._wait_for_pinggy_ready(container, port)
+            try:
+                public_url = await self._wait_for_pinggy_ready(container, port)
+            except Exception:
+                container.remove(force=True)  # otherwise the tunnel stays public without the portal knowing
+                raise
 
             # Create tunnel info
             tunnel_info = TunnelInfo(
@@ -372,32 +382,6 @@ class PinggyDriver(AbstractTunnelDriver):
         )
 
     def _extract_public_url_from_logs(self, logs: str) -> Optional[str]:
-        """
-        Extracts the public URL from Pinggy logs.
-        Pinggy outputs URLs in format: https://xxxxx-xxx-xxx-xxx-xxx.a.free.pinggy.link
-        """
-        try:
-            # Look for Pinggy URLs in logs
-            for line in logs.split("\n"):
-                # Match Pinggy free URL pattern (with dashes and dots)
-                url_pattern = r"https?://[a-zA-Z0-9-]+\.a\.free\.pinggy\.link"
-                matches = re.findall(url_pattern, line)
-                if matches:
-                    return matches[0]
-
-                # Also try paid/pro URL pattern
-                url_pattern_pro = r"https?://[a-zA-Z0-9-]+\.a\.pinggy\.link"
-                matches = re.findall(url_pattern_pro, line)
-                if matches:
-                    return matches[0]
-
-                # Also try TCP format if applicable
-                tcp_pattern = r"tcp://[a-zA-Z0-9-]+\.a\.(?:free\.)?pinggy\.link:\d+"
-                matches = re.findall(tcp_pattern, line)
-                if matches:
-                    return matches[0]
-
-        except Exception as e:
-            logger.error(f"Error extracting URL from Pinggy logs: {e}")
-
-        return None
+        """Extracts the first public URL that Pinggy prints, HTTPS or TCP."""
+        match = PUBLIC_URL.search(logs)
+        return match.group(0) if match else None

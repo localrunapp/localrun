@@ -55,6 +55,8 @@ class NgrokHTTPDriver(AbstractTunnelDriver):
             environment = {}
             if self.auth_token:
                 environment["NGROK_AUTHTOKEN"] = self.auth_token
+            if config.password:
+                environment["TUNNEL_PASSWORD"] = config.password
 
             # Crear y ejecutar contenedor
             container = await self._create_ngrok_container(container_name, ngrok_command, environment, port)

@@ -55,6 +55,7 @@ class TunnelConfig:
 
     # Service identification
     service_id: Optional[str] = None  # UUID of the service for container labeling
+    password: Optional[str] = None  # Visitors must enter it; enforced by the tunnel-agent images
     
     # Healthcheck configuration
     healthcheck_enabled: bool = True

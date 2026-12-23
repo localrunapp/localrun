@@ -3,6 +3,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.integrations.cloudflare import tunnel_driver
+from app.services.tunnel_service import TunnelService
 from core.tunnel_driver import TunnelConfig, TunnelCreationException
 
 URL = "https://some-words.trycloudflare.com"
@@ -54,8 +55,8 @@ def containers(monkeypatch):
     return fake
 
 
-def config(host="localhost"):
-    return TunnelConfig(port=3000, protocol="http", host=host, service_id="service-1")
+def config(host="localhost", **options):
+    return TunnelConfig(port=3000, protocol="http", host=host, service_id="service-1", **options)
 
 
 @pytest.mark.parametrize("host,target", [
@@ -88,3 +89,35 @@ async def test_unreachable_docker_is_an_error_not_an_empty_list(monkeypatch):
     monkeypatch.setattr(tunnel_driver, "docker_client", None)
     with pytest.raises(AttributeError):
         await tunnel_driver.CloudflaredHTTPDriver().list_active_tunnels()
+
+
+async def test_password_reaches_the_tunnel_container(containers):
+    await tunnel_driver.CloudflaredHTTPDriver().create_tunnel(config(password="open-sesame"))
+    assert containers.environment["TUNNEL_PASSWORD"] == "open-sesame"
+
+
+async def test_password_on_own_domain_fails_instead_of_publishing_unprotected(containers):
+    with pytest.raises(TunnelCreationException, match="password"):
+        await tunnel_driver.CloudflaredHTTPDriver().create_tunnel(
+            config(password="open-sesame", domain="example.com", subdomain="app")
+        )
+    assert containers.items == []
+
+
+async def test_service_password_is_part_of_the_tunnel_config(monkeypatch):
+    received = []
+
+    class Driver:
+        async def create_tunnel(self, tunnel_config):
+            received.append(tunnel_config)
+            return SimpleNamespace(public_url=URL, process_id="1")
+
+    service = SimpleNamespace(
+        id="service-1", provider_key="cloudflare", protocol="http", port=3000, host="localhost",
+        domain="example.com", subdomain="app", tunnel_password="open-sesame", healthcheck_enabled=True,
+        healthcheck_path="/", healthcheck_timeout=5, healthcheck_expected_status=200,
+    )
+    monkeypatch.setattr(TunnelService, "resolve", staticmethod(lambda provider, protocol: Driver()))
+    await TunnelService().start_quick_tunnel(service)
+    await TunnelService().start_named_tunnel(service)
+    assert [item.password for item in received] == ["open-sesame", "open-sesame"]

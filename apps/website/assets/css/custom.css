@@ -1,44 +1,47 @@
-/* Custom styles for LocalRun Docus theme */
-
-/* Match landing page primary blue color */
 :root {
-    --color-primary-50: #eff6ff;
-    --color-primary-100: #dbeafe;
-    --color-primary-200: #bfdbfe;
-    --color-primary-300: #93c5fd;
-    --color-primary-400: #60a5fa;
-    --color-primary-500: #3b82f6;
-    --color-primary-600: #2563eb;
-    --color-primary-700: #1d4ed8;
-    --color-primary-800: #1e40af;
-    --color-primary-900: #1e3a8a;
-}
-
-/* Header styling to match landing */
-header {
-    backdrop-filter: blur(8px);
+  --font-sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 @font-face {
-    font-family: 'terminal';
-    src: url('@/assets/fonts/Lekton-Regular.ttf') format('opentype');
-    font-weight: normal;
-    font-style: normal;
+  font-family: 'Silkscreen';
+  src: url('@/assets/fonts/Silkscreen-Regular.ttf') format('truetype');
+  font-display: swap;
 }
 
-@font-face {
-    font-family: 'Silkscreen';
-    src: url('@/assets/fonts/Silkscreen-Regular.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
+code, pre, .font-mono {
+  font-variant-ligatures: none;
 }
 
-
-
-.localrun-font {
-    font-family: 'Silkscreen', cursive;
+.wordmark {
+  font-family: 'Silkscreen', monospace;
 }
 
-.terminal-font {
-    font-family: 'terminal', monospace;
+/* The wire between your machine and the internet */
+.wire {
+  background-image: linear-gradient(90deg, var(--ui-primary) 50%, transparent 0);
+  background-size: 12px 2px;
+  background-repeat: repeat-x;
+  background-position: 0 center;
+  animation: wire 0.6s linear infinite;
+}
+
+.wire-down {
+  background-image: linear-gradient(180deg, var(--ui-primary) 50%, transparent 0);
+  background-size: 2px 12px;
+  background-repeat: repeat-y;
+  background-position: center 0;
+  animation: wire-down 0.6s linear infinite;
+}
+
+@keyframes wire {
+  to { background-position: 12px center; }
+}
+
+@keyframes wire-down {
+  to { background-position: center 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wire, .wire-down { animation: none; }
 }

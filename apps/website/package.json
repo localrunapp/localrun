@@ -1,13 +1,18 @@
 {
-  "name": "docus-starter",
+  "name": "localrun-website",
+  "private": true,
+  "type": "module",
+  "description": "Self-hosted tunnel manager: publish what runs on your machine through Cloudflare or Pinggy, from one dashboard.",
+  "packageManager": "pnpm@9.15.0",
   "scripts": {
     "dev": "nuxt dev --extends docus",
-    "build": "nuxt build --extends docus"
+    "build": "nuxt generate --extends docus",
+    "preview": "npx --yes serve .output/public"
   },
   "dependencies": {
     "@nuxt/icon": "^2.1.0",
     "better-sqlite3": "^12.5.0",
-    "docus": "latest",
+    "docus": "5.4.0",
     "nuxt": "^4.2.2"
   }
 }

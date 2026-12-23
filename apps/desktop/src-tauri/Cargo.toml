@@ -14,6 +14,7 @@ arboard.workspace = true
 localrun-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-tauri = { version = "2", features = ["image-png", "macos-private-api", "tray-icon"] }
+tauri = { version = "2", features = ["image-png", "tray-icon"] }
+tauri-plugin-autostart = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-single-instance = "2"

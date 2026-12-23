@@ -1,10 +1,8 @@
-use std::net::{Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::process::ExitCode;
 use std::time::Duration;
 
 use clap::{Parser, Subcommand};
 use localrun_core::{Engine, Tunnel};
-use tokio::net::TcpStream;
 
 /// Give your localhost a public address.
 #[derive(Parser)]
@@ -65,12 +63,12 @@ async fn list() {
 }
 
 async fn publish(port: u16) -> Result<(), String> {
-    let address = find_app(port)
+    let app = localrun_core::at_port(port)
         .await
         .ok_or_else(|| format!("No app answers on port {port}"))?;
     println!("Opening a tunnel to localhost:{port}...");
     let tunnel = tokio::select! {
-        tunnel = Tunnel::open(address) => tunnel?,
+        tunnel = Tunnel::open(app.address) => tunnel?,
         _ = stop_requested() => return Ok(()),
     };
     // Kept open because some systems lose the text when the clipboard closes
@@ -116,14 +114,4 @@ async fn stop_requested() {
         }
     }
     let _ = tokio::signal::ctrl_c().await;
-}
-
-async fn find_app(port: u16) -> Option<SocketAddr> {
-    for ip in [Ipv4Addr::LOCALHOST.into(), Ipv6Addr::LOCALHOST.into()] {
-        let address = SocketAddr::new(ip, port);
-        if TcpStream::connect(address).await.is_ok() {
-            return Some(address);
-        }
-    }
-    None
 }

@@ -1,0 +1,95 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme static {
+  --font-sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-signal-50: #eef1ff;
+  --color-signal-100: #dfe4ff;
+  --color-signal-200: #c5ceff;
+  --color-signal-300: #a3b0ff;
+  --color-signal-400: #8391ff;
+  --color-signal-500: #4a5eff;
+  --color-signal-600: #1f3dff;
+  --color-signal-700: #1a30d6;
+  --color-signal-800: #1a2aab;
+  --color-signal-900: #1b2884;
+  --color-signal-950: #11184f;
+}
+
+@font-face {
+  font-family: 'Silkscreen';
+  src: url('~/assets/fonts/Silkscreen-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+:root {
+  --ui-primary: var(--color-signal-600);
+  /* Nuxt UI rounds buttons and fields to 1.5 times this value: 4px */
+  --ui-radius: calc(4px / 1.5);
+  --machine: #eceef1;
+  --sidebar: #e2e5e9;
+  --internet: var(--color-signal-600);
+  --on-internet-soft: #dbe1ff;
+}
+
+.dark {
+  --ui-primary: var(--color-signal-400);
+  --machine: #121317;
+  --sidebar: #0c0d10;
+  --internet: #1a2fd0;
+}
+
+@theme inline {
+  --color-sidebar: var(--sidebar);
+  --color-machine: var(--machine);
+  --color-internet: var(--internet);
+  --color-internet-soft: var(--on-internet-soft);
+}
+
+html, body, #__nuxt {
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  background: var(--machine);
+  user-select: none;
+  cursor: default;
+}
+
+code, input, [data-selectable] {
+  user-select: text;
+}
+
+.font-mono {
+  font-variant-ligatures: none;
+}
+
+.wordmark {
+  font-family: 'Silkscreen', monospace;
+}
+
+/* This machine on the left, the internet on the right */
+.split {
+  background: linear-gradient(90deg, var(--machine) 50%, var(--internet) 50%);
+}
+
+/* Packets on the wire */
+.wire {
+  height: 4px;
+  background: repeating-linear-gradient(90deg, currentColor 0 8px, transparent 8px 16px) 0 0 / 16px 4px;
+}
+
+.wire[data-live='true'] {
+  animation: packets 0.7s linear infinite;
+}
+
+@keyframes packets {
+  to { background-position: 16px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wire[data-live='true'] { animation: none; }
+}

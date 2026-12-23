@@ -1,13 +1,29 @@
 {
   "name": "localrun-desktop",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",
-    "icon": "tauri icon icons/app.png"
+    "typecheck": "nuxt typecheck",
+    "icon": "tauri icon icons/app.png",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@iconify-json/lucide": "^1.2.80",
+    "@nuxt/ui": "4.2.1",
+    "@nuxtjs/i18n": "^10.2.1",
+    "@tauri-apps/api": "2.13.0",
+    "nuxt": "^4.2.2",
+    "tailwindcss": "^4.1.17",
+    "uqr": "^0.1.2",
+    "vue": "^3.5.48",
+    "vue-router": "^4.6.3"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "2.13.1"
+    "@tauri-apps/cli": "2.13.1",
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.1.5"
   },
   "packageManager": "pnpm@9.15.0"
 }

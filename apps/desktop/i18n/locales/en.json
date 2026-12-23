@@ -1,0 +1,80 @@
+{
+  "nav": {
+    "apps": "Apps",
+    "activity": "Activity",
+    "settings": "Settings"
+  },
+  "apps": {
+    "search": "Search",
+    "public": "{n} public address | {n} public addresses",
+    "nothingPublic": "Nothing public",
+    "empty": "No apps running",
+    "emptyText": "Start one on this computer or in Docker and it will show up here.",
+    "noMatch": "No app matches your search"
+  },
+  "app": {
+    "toggle": "Publish {name}",
+    "details": "Details of {name}",
+    "open": "Open {address}",
+    "copy": "Copy address",
+    "copied": "Address copied",
+    "qr": "Show QR code",
+    "qrLabel": "QR code of {address}",
+    "opening": "Opening the tunnel…",
+    "failed": "Could not publish it.",
+    "private": "Not public",
+    "stopped": "Stopped"
+  },
+  "details": {
+    "address": "Public address",
+    "private": "Only this machine can open it.",
+    "publish": "Publish",
+    "unpublish": "Close the tunnel",
+    "open": "Open",
+    "openLocal": "Open locally",
+    "app": "App",
+    "image": "Image",
+    "program": "Program",
+    "folder": "Folder",
+    "process": "Process",
+    "memory": "Memory",
+    "cpu": "CPU",
+    "openFolder": "Open folder"
+  },
+  "port": {
+    "action": "Another port",
+    "title": "Publish another port",
+    "text": "For an app that is not in the list.",
+    "label": "Port",
+    "invalid": "Type a number between 1 and 65535.",
+    "used": "That port is already published."
+  },
+  "event": {
+    "published": "Published",
+    "closed": "Closed",
+    "failed": "Could not open",
+    "lost": "The tunnel closed by itself"
+  },
+  "activity": {
+    "empty": "Nothing yet. Tunnels that open and close will show up here."
+  },
+  "copy": {
+    "done": "Copied",
+    "failed": "Could not copy"
+  },
+  "settings": {
+    "general": "General",
+    "login": "Open at login",
+    "loginText": "It stays in the menu bar, without opening the window.",
+    "loginFailed": "Could not change it",
+    "theme": "Theme",
+    "system": "Same as the system",
+    "light": "Light",
+    "dark": "Dark",
+    "language": "Language",
+    "ready": "Ready to open tunnels.",
+    "missing": "cloudflared is missing. Install it to publish apps:",
+    "copyCommand": "Copy command",
+    "version": "Version"
+  }
+}

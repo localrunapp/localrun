@@ -6,6 +6,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
+use serde::Serialize;
 use tokio::io::{AsyncBufReadExt, BufReader, Lines};
 use tokio::process::{Child, ChildStderr, Command};
 use tokio::sync::oneshot;
@@ -18,6 +19,26 @@ const OPEN_TIMEOUT: Duration = Duration::from_secs(40);
 const NAME_TIMEOUT: Duration = Duration::from_secs(25);
 const CLOSE_TIMEOUT: Duration = Duration::from_secs(3);
 const MISSING: &str = "cloudflared is not installed. On a Mac: brew install cloudflared";
+
+#[derive(Clone, Debug, Serialize)]
+pub struct Cloudflared {
+    pub path: String,
+    pub version: Option<String>,
+}
+
+/// The program that opens the tunnels, if it is installed.
+pub async fn cloudflared() -> Option<Cloudflared> {
+    let program = programs::find("cloudflared")?;
+    let output = Command::new(&program).arg("--version").output().await.ok();
+    let version = output.and_then(|output| {
+        let text = String::from_utf8_lossy(&output.stdout).into_owned();
+        text.split_whitespace().nth(2).map(str::to_string)
+    });
+    Some(Cloudflared {
+        path: program.to_string_lossy().into_owned(),
+        version,
+    })
+}
 
 /// A public address for a local app. It closes when dropped.
 pub struct Tunnel {

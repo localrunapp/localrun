@@ -24,7 +24,7 @@ quién puede entrar.
 
 | Sistema | Cómo se instala | Qué se ve |
 |---|---|---|
-| Mac | App `.dmg` | Barra de menú y panel en una ventana |
+| Mac | App `.dmg` | Ventana completa con barra lateral (apps, detalle, actividad y ajustes); la barra de menú es solo el acceso rápido |
 | Servidor Linux | Una línea en la terminal, o desde la app por SSH | Se administra desde la app o el panel web |
 | Linux de escritorio | La misma app | Bandeja del sistema y panel |
 | Windows | Instalador | Bandeja del sistema y panel |

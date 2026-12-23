@@ -35,6 +35,9 @@ pub struct App {
     /// The program that runs it, or its image.
     pub runs_on: String,
     pub source: Source,
+    /// Missing for containers.
+    pub pid: Option<u32>,
+    pub folder: Option<String>,
     pub address: SocketAddr,
 }
 
@@ -69,6 +72,8 @@ impl Detector {
                 name: container.name,
                 runs_on: container.image,
                 source: Source::Docker,
+                pid: None,
+                folder: None,
                 address: SocketAddr::new(Ipv4Addr::LOCALHOST.into(), container.port),
             };
             candidates.insert(container.port, Candidate { pid: 0, app });
@@ -112,6 +117,27 @@ impl Detector {
             self.probes.insert(key, probe);
         }
     }
+}
+
+/// An app that the scan does not list, because of where it runs or what it speaks.
+pub async fn at_port(port: u16) -> Option<App> {
+    for ip in [Ipv4Addr::LOCALHOST.into(), Ipv6Addr::LOCALHOST.into()] {
+        let address = SocketAddr::new(ip, port);
+        if matches!(
+            timeout(PROBE_TIMEOUT, TcpStream::connect(address)).await,
+            Ok(Ok(_))
+        ) {
+            return Some(App {
+                name: format!("localhost:{port}"),
+                runs_on: String::new(),
+                source: Source::Process,
+                pid: None,
+                folder: None,
+                address,
+            });
+        }
+    }
+    None
 }
 
 /// Processes with a port open that were started from a folder of the user.
@@ -161,6 +187,8 @@ fn process_candidates() -> Vec<Candidate> {
                     name: project_name(folder, &home)?,
                     runs_on: process.name().to_string_lossy().into_owned(),
                     source: Source::Process,
+                    pid: Some(pid),
+                    folder: Some(folder.to_string_lossy().into_owned()),
                     address: SocketAddr::new(reachable(&addresses), port),
                 },
             })

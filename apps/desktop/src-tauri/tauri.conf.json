@@ -2,31 +2,45 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "LocalRun",
   "identifier": "app.localrun.desktop",
-  "build": { "frontendDist": "../ui" },
+  "build": {
+    "frontendDist": "../.output/public",
+    "devUrl": "http://localhost:3010",
+    "beforeDevCommand": "pnpm nuxt dev --port 3010",
+    "beforeBuildCommand": "pnpm nuxt generate"
+  },
   "app": {
-    "withGlobalTauri": true,
-    "macOSPrivateApi": true,
     "windows": [
       {
         "label": "main",
         "title": "LocalRun",
-        "width": 380,
-        "height": 520,
-        "visible": false,
-        "decorations": false,
-        "transparent": true,
-        "resizable": false,
-        "alwaysOnTop": true,
-        "skipTaskbar": true
+        "width": 1120,
+        "height": 720,
+        "minWidth": 860,
+        "minHeight": 520,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true
       }
     ],
-    "security": { "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost" }
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'",
+      "dangerousDisableAssetCspModification": [
+        "style-src"
+      ]
+    }
   },
   "bundle": {
     "active": true,
     "targets": "all",
     "category": "DeveloperTool",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
-    "macOS": { "minimumSystemVersion": "12.0" }
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "12.0"
+    }
   }
 }

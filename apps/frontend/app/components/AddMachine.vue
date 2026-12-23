@@ -39,7 +39,7 @@ async function submit() {
       <h3 class="font-bold text-highlighted">{{ t('machines.withAgent') }} <span class="font-normal text-muted">{{ t('machines.beta') }}</span></h3>
       <p class="mt-1 text-toned">{{ t('machines.withAgentNote') }}</p>
       <USelect v-model="system" :items="systems" :aria-label="t('machines.system')" class="mt-3 w-36" />
-      <div class="mt-3 flex items-start bg-zinc-950 text-white">
+      <div class="mt-3 flex items-start rounded-md bg-zinc-950 text-white">
         <code class="min-w-0 flex-1 p-3 font-mono text-sm [overflow-wrap:anywhere]">{{ command }}</code>
         <CopyButton :text="command" :label="t('copy.command')" class="m-1 text-white hover:bg-white/15" />
       </div>

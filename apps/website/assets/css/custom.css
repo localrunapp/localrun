@@ -1,4 +1,6 @@
+/* Same corners as the dashboard: 4px on buttons and fields */
 :root {
+  --ui-radius: calc(4px / 1.5);
   --font-sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }

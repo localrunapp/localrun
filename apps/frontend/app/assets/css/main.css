@@ -26,7 +26,8 @@
 
 :root {
   --ui-primary: var(--color-signal-600);
-  --ui-radius: 0;
+  /* Nuxt UI rounds buttons and fields to 1.5 times this value: 4px */
+  --ui-radius: calc(4px / 1.5);
   --machine: #eceef1;
   --internet: var(--color-signal-600);
   --on-internet-soft: #dbe1ff;

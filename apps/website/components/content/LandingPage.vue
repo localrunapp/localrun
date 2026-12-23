@@ -33,7 +33,7 @@ const copy = useSiteCopy()
     </div>
 
     <UContainer class="py-16 md:py-24">
-      <div class="overflow-hidden rounded-xl ring-1 ring-default">
+      <div class="overflow-hidden rounded-lg ring-1 ring-default">
       <UColorModeImage
         light="/screenshots/tunnels-light.webp"
         dark="/screenshots/tunnels-dark.webp"

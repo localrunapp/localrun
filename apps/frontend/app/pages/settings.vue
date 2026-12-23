@@ -69,7 +69,7 @@ const versionText = computed(() => {
           </p>
           <template v-if="version?.has_update">
             <p class="mt-3 text-toned">{{ t('settings.howToUpdate') }}</p>
-            <div class="mt-2 flex max-w-xl items-center bg-zinc-950 text-white">
+            <div class="mt-2 flex max-w-xl items-center rounded-md bg-zinc-950 text-white">
               <code class="min-w-0 flex-1 p-3 font-mono text-sm">{{ UPDATE_COMMAND }}</code>
               <CopyButton :text="UPDATE_COMMAND" :label="t('copy.command')" class="mr-1 text-white hover:bg-white/15" />
             </div>

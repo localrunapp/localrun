@@ -60,7 +60,7 @@ onBeforeUnmount(() => {
         {{ !connected ? t('terminal.connecting') : agentOnline ? t('terminal.connected') : t('terminal.noAgent') }}
       </p>
     </div>
-    <div class="min-h-0 flex-1 bg-zinc-950 p-3">
+    <div class="min-h-0 flex-1 rounded-md bg-zinc-950 p-3">
       <div ref="screen" class="h-full" />
     </div>
   </div>

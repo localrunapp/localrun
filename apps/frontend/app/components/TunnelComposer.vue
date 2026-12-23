@@ -95,7 +95,7 @@ async function submit() {
             :key="item.key"
             type="button"
             :aria-pressed="provider === item.key"
-            class="border-2 border-inverted px-3 py-1.5 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary first:border-r-0"
+            class="border-2 border-inverted px-3 py-1.5 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary first:rounded-l-md first:border-r-0 last:rounded-r-md"
             :class="provider === item.key ? 'bg-inverted text-inverted' : 'text-highlighted hover:bg-accented'"
             @click="provider = item.key"
           >
@@ -124,7 +124,7 @@ async function submit() {
         <div class="wire hidden w-10 lg:block" :data-live="Boolean(port)" :class="{ 'opacity-40': !port }" aria-hidden="true" />
         <button
           type="submit"
-          class="w-full bg-white px-8 py-3.5 text-xl font-bold text-signal-700 hover:bg-signal-100 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white sm:w-auto"
+          class="w-full rounded-md bg-white px-8 py-3.5 text-xl font-bold text-signal-700 hover:bg-signal-100 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white sm:w-auto"
         >
           {{ t('composer.publish') }}
         </button>

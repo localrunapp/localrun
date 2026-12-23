@@ -65,7 +65,7 @@ async function finish() {
   <div v-else>
     <h1 class="text-4xl font-bold tracking-tight text-highlighted">{{ t('setup.saveToken') }}</h1>
     <p class="mt-3 text-lg text-toned">{{ t('setup.tokenNote') }}</p>
-    <div class="mt-8 flex items-start bg-zinc-950 text-white">
+    <div class="mt-8 flex items-start rounded-md bg-zinc-950 text-white">
       <code class="min-w-0 flex-1 p-4 font-mono [overflow-wrap:anywhere]">{{ resetToken }}</code>
       <CopyButton :text="resetToken" :label="t('setup.copyToken')" size="lg" class="m-1.5 text-white hover:bg-white/15" />
     </div>

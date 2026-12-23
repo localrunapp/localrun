@@ -35,11 +35,11 @@ const copy = useSiteCopy()
     <UContainer class="py-16 md:py-24">
       <div class="overflow-hidden rounded-xl ring-1 ring-default">
       <UColorModeImage
-        light="/screenshots/services-light.webp"
-        dark="/screenshots/services-dark.webp"
+        light="/screenshots/tunnels-light.webp"
+        dark="/screenshots/tunnels-dark.webp"
         :alt="copy.screenshot"
-        width="2720"
-        height="1280"
+        width="1600"
+        height="900"
         class="-ml-[132px] h-auto w-[860px] max-w-none md:ml-0 md:w-full"
       />
       </div>

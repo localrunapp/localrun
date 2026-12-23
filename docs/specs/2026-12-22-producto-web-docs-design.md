@@ -1,6 +1,6 @@
 # Producto, documentación y web: propuesta
 
-Estado: **borrador, por aprobar**. Precios y plan de pago son hipótesis, no están validados con usuarios.
+Estado: **aprobada el 2026-12-22**. Precios y plan de pago son hipótesis, no están validados con usuarios.
 
 ## Posicionamiento
 

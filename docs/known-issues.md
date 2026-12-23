@@ -13,16 +13,23 @@ Found while making the critical flow work. None of them blocks setup â†’ login â
 
 ## Tunnels
 
-- **ngrok:** the driver remembers its tunnels only in memory and a new driver is created per request, so stopping one may
-  not remove its container. Not tested against a real ngrok account.
+- **ngrok does not work yet.** The dashboard saves the authtoken, but the driver is created without it, and the "new
+  service" form does not offer ngrok. The driver also remembers its tunnels only in memory, so stopping one may not remove
+  its container.
 - **Named Cloudflare tunnels:** the ingress rules (`managed_rules`) live in memory and are lost when the backend restarts.
   Not tested with a real account; state sync skips them.
-- **Pinggy** has not been tested end to end.
+- **No password on your own domain.** Named tunnels use the official `cloudflared` image, without the LocalRun proxy that
+  asks for it, so starting one with a password fails instead of publishing it unprotected.
+- **Free Pinggy tunnels expire after 60 minutes** and come back with another URL that the portal does not notice.
 - **Metrics need host port 8000.** Tunnel containers report to `host.docker.internal:8000`; publishing the backend on
   another port leaves the metrics empty.
 - `TunnelAgentService` (`app/infrastructure`) duplicates the drivers and nothing uses it.
 
-## Frontend
+## Dashboard
+
+- **The update button does nothing useful:** it asks Watchtower to update `localrun-backend` and `localrun-frontend`,
+  containers that no longer exist. Update with Docker Compose.
+- **Namecheap** has a driver but no settings page: its card leads to a 404.
 
 - Vue reports hydration mismatches on `/services`.
 - English and Spanish are mixed, the version in the header (`v1.0.0`) does not match the backend (`0.1.0`), and the

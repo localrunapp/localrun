@@ -71,7 +71,7 @@ onMounted(async () => {
         </div>
         <div v-else-if="cloudflared === null">
           <p class="text-highlighted">{{ t('settings.missing') }}</p>
-          <div class="mt-3 flex max-w-md items-center justify-between rounded-md bg-zinc-950 py-1 pl-4 pr-1 text-white">
+          <div class="mt-3 flex max-w-md items-center justify-between rounded-md bg-[#2e3035] py-1 pl-4 pr-1 text-white">
             <code class="text-sm">{{ INSTALL_COMMAND }}</code>
             <CopyButton :text="INSTALL_COMMAND" :label="t('settings.copyCommand')" class="text-white hover:bg-white/15" />
           </div>

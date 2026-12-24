@@ -5,17 +5,17 @@
   --font-sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --color-signal-50: #eef1ff;
-  --color-signal-100: #dfe4ff;
-  --color-signal-200: #c5ceff;
-  --color-signal-300: #a3b0ff;
-  --color-signal-400: #8391ff;
-  --color-signal-500: #4a5eff;
-  --color-signal-600: #1f3dff;
-  --color-signal-700: #1a30d6;
-  --color-signal-800: #1a2aab;
-  --color-signal-900: #1b2884;
-  --color-signal-950: #11184f;
+  --color-signal-50: #f0f8fc;
+  --color-signal-100: #dff0f7;
+  --color-signal-200: #c3e2ef;
+  --color-signal-300: #a9d3e5;
+  --color-signal-400: #8ec3da;
+  --color-signal-500: #5ba3c1;
+  --color-signal-600: #33809f;
+  --color-signal-700: #266781;
+  --color-signal-800: #22546a;
+  --color-signal-900: #1f4557;
+  --color-signal-950: #142d3a;
 }
 
 @font-face {
@@ -25,26 +25,38 @@
 }
 
 :root {
-  --ui-primary: var(--color-signal-600);
+  --ui-primary: var(--color-signal-700);
+  --ui-bg-inverted: #2e3035;
   /* Nuxt UI rounds buttons and fields to 1.5 times this value: 4px */
   --ui-radius: calc(4px / 1.5);
   --machine: #eceef1;
   --sidebar: #e2e5e9;
-  --internet: var(--color-signal-600);
-  --on-internet-soft: #dbe1ff;
+  /* A pale background, so what goes on it is dark in both themes */
+  --internet: #c3e2ef;
+  --on-internet: #1d2a31;
+  --on-internet-soft: #43575f;
 }
 
 .dark {
   --ui-primary: var(--color-signal-400);
-  --machine: #121317;
-  --sidebar: #0c0d10;
-  --internet: #1a2fd0;
+  --ui-bg: #26282d;
+  --ui-bg-muted: #2b2d32;
+  --ui-bg-elevated: #313439;
+  --ui-bg-accented: #3d4046;
+  --ui-bg-inverted: #eceef1;
+  --ui-border: #373a40;
+  --ui-border-accented: #484c53;
+  --machine: #1f2125;
+  --sidebar: #191a1e;
+  --internet: #a9cddd;
+  --on-internet-soft: #3a4d56;
 }
 
 @theme inline {
   --color-sidebar: var(--sidebar);
   --color-machine: var(--machine);
   --color-internet: var(--internet);
+  --color-on-internet: var(--on-internet);
   --color-internet-soft: var(--on-internet-soft);
 }
 

@@ -25,7 +25,7 @@ const items = computed(() => [
         >
           <UIcon :name="item.icon" class="size-5" />
           {{ item.label }}
-          <span v-if="item.count" class="ml-auto rounded-sm bg-internet px-1.5 text-sm tabular-nums text-white" :aria-label="t('apps.public', item.count)">{{ item.count }}</span>
+          <span v-if="item.count" class="ml-auto rounded-sm bg-internet px-1.5 text-sm tabular-nums text-on-internet" :aria-label="t('apps.public', item.count)">{{ item.count }}</span>
         </NuxtLink>
       </nav>
     </aside>

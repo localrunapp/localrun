@@ -33,7 +33,7 @@ async function submit() {
 
 <template>
   <UModal v-model:open="open" :title="t('port.title')" :description="t('port.text')">
-    <UButton class="bg-white text-signal-700 hover:bg-signal-100 focus-visible:outline-white" icon="i-lucide-plus" :label="t('port.action')" />
+    <UButton class="bg-on-internet text-white hover:bg-on-internet/85 active:bg-on-internet/85 focus-visible:outline-on-internet" icon="i-lucide-plus" :label="t('port.action')" />
     <template #body>
       <form @submit.prevent="submit">
         <UFormField :label="t('port.label')" :error="error || undefined">

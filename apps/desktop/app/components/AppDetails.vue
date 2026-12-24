@@ -39,11 +39,11 @@ onBeforeUnmount(() => clearInterval(timer))
     <template #body>
       <section>
         <h3 class="font-bold text-highlighted">{{ t('details.address') }}</h3>
-        <div v-if="app.url" class="mt-3 rounded-md bg-internet p-4 text-white">
+        <div v-if="app.url" class="mt-3 rounded-md bg-internet p-4 text-on-internet">
           <p class="font-mono text-sm [overflow-wrap:anywhere]" data-selectable>{{ app.url }}</p>
           <div class="mt-3 flex gap-2">
-            <UButton class="bg-white text-signal-700 hover:bg-signal-100" :label="t('details.open')" icon="i-lucide-external-link" @click="invoke('open_url', { url: app.url })" />
-            <CopyButton :text="app.url" :label="t('app.copy')" class="text-white hover:bg-white/15" />
+            <UButton class="bg-on-internet text-white hover:bg-on-internet/85 active:bg-on-internet/85 focus-visible:outline-on-internet" :label="t('details.open')" icon="i-lucide-external-link" @click="invoke('open_url', { url: app.url })" />
+            <CopyButton :text="app.url" :label="t('app.copy')" class="text-on-internet hover:bg-on-internet/10" />
           </div>
         </div>
         <p v-else-if="failures[app.port]" class="mt-2 text-error [overflow-wrap:anywhere]">{{ failures[app.port] }}</p>

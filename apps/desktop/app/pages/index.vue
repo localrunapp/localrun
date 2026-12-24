@@ -19,7 +19,7 @@ const selected = computed(() => apps.value?.find(app => app.port === selectedPor
         <h1 class="pointer-events-none text-2xl font-bold tracking-tight text-highlighted">{{ t('nav.apps') }}</h1>
         <UInput v-model="search" icon="i-lucide-search" :placeholder="t('apps.search')" :aria-label="t('apps.search')" class="min-w-0 max-w-64 flex-1" />
       </div>
-      <div class="flex items-center justify-between gap-4 px-6 pb-5 pt-8 text-white" data-tauri-drag-region>
+      <div class="flex items-center justify-between gap-4 px-6 pb-5 pt-8 text-on-internet" data-tauri-drag-region>
         <p class="pointer-events-none text-lg font-bold">{{ published.length ? t('apps.public', published.length) : t('apps.nothingPublic') }}</p>
         <PublishPort />
       </div>

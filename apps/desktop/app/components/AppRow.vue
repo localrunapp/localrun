@@ -12,7 +12,7 @@ const opening = computed(() => app.visibility === 'opening')
 const failure = computed(() => failures.value[app.port])
 const address = computed(() => app.url?.replace('https://', '') ?? '')
 
-const actionClass = 'text-white hover:bg-white/15 active:bg-white/20 focus-visible:ring-white'
+const actionClass = 'text-on-internet hover:bg-on-internet/10 active:bg-on-internet/15 focus-visible:ring-on-internet'
 </script>
 
 <template>
@@ -46,12 +46,12 @@ const actionClass = 'text-white hover:bg-white/15 active:bg-white/20 focus-visib
       />
     </div>
 
-    <div class="flex min-w-0 items-center border-t border-white/25 py-3 pr-4 text-white" aria-live="polite">
+    <div class="flex min-w-0 items-center border-t border-on-internet/15 py-3 pr-4 text-on-internet" aria-live="polite">
       <template v-if="live">
         <div class="wire w-8 shrink-0" data-live="true" aria-hidden="true" />
         <button
           type="button"
-          class="min-w-0 flex-1 pl-4 text-left font-mono text-sm font-medium underline-offset-4 [overflow-wrap:anywhere] hover:underline focus-visible:outline-2 focus-visible:outline-white"
+          class="min-w-0 flex-1 pl-4 text-left font-mono text-sm font-medium underline-offset-4 [overflow-wrap:anywhere] hover:underline focus-visible:outline-2 focus-visible:outline-on-internet"
           :aria-label="t('app.open', { address })"
           @click="invoke('open_url', { url: app.url })"
         >

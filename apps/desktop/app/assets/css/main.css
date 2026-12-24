@@ -1,0 +1,107 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme static {
+  --font-sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-signal-50: #f0f8fc;
+  --color-signal-100: #dff0f7;
+  --color-signal-200: #c3e2ef;
+  --color-signal-300: #a9d3e5;
+  --color-signal-400: #8ec3da;
+  --color-signal-500: #5ba3c1;
+  --color-signal-600: #33809f;
+  --color-signal-700: #266781;
+  --color-signal-800: #22546a;
+  --color-signal-900: #1f4557;
+  --color-signal-950: #142d3a;
+}
+
+@font-face {
+  font-family: 'Silkscreen';
+  src: url('~/assets/fonts/Silkscreen-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+:root {
+  --ui-primary: var(--color-signal-700);
+  --ui-bg-inverted: #2e3035;
+  /* Nuxt UI rounds buttons and fields to 1.5 times this value: 4px */
+  --ui-radius: calc(4px / 1.5);
+  --machine: #eceef1;
+  --sidebar: #e2e5e9;
+  /* A pale background, so what goes on it is dark in both themes */
+  --internet: #c3e2ef;
+  --on-internet: #1d2a31;
+  --on-internet-soft: #43575f;
+}
+
+.dark {
+  --ui-primary: var(--color-signal-400);
+  --ui-bg: #26282d;
+  --ui-bg-muted: #2b2d32;
+  --ui-bg-elevated: #313439;
+  --ui-bg-accented: #3d4046;
+  --ui-bg-inverted: #eceef1;
+  --ui-border: #373a40;
+  --ui-border-accented: #484c53;
+  --machine: #1f2125;
+  --sidebar: #191a1e;
+  --internet: #a9cddd;
+  --on-internet-soft: #3a4d56;
+}
+
+@theme inline {
+  --color-sidebar: var(--sidebar);
+  --color-machine: var(--machine);
+  --color-internet: var(--internet);
+  --color-on-internet: var(--on-internet);
+  --color-internet-soft: var(--on-internet-soft);
+}
+
+html, body, #__nuxt {
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  background: var(--machine);
+  user-select: none;
+  cursor: default;
+}
+
+code, input, [data-selectable] {
+  user-select: text;
+}
+
+.font-mono {
+  font-variant-ligatures: none;
+}
+
+.wordmark {
+  font-family: 'Silkscreen', monospace;
+}
+
+/* This machine on the left, the internet on the right */
+.split {
+  background: linear-gradient(90deg, var(--machine) 50%, var(--internet) 50%);
+}
+
+/* Packets on the wire */
+.wire {
+  height: 4px;
+  background: repeating-linear-gradient(90deg, currentColor 0 8px, transparent 8px 16px) 0 0 / 16px 4px;
+}
+
+.wire[data-live='true'] {
+  animation: packets 0.7s linear infinite;
+}
+
+@keyframes packets {
+  to { background-position: 16px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wire[data-live='true'] { animation: none; }
+}

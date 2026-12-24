@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = ["crates/localrun-core", "crates/localrun-cli", "apps/desktop/src-tauri"]
+
+[workspace.package]
+version = "0.4.0-alpha.1"
+edition = "2021"
+license-file = "LICENSE"
+repository = "https://github.com/localrunapp/localrun"
+
+[workspace.dependencies]
+localrun-core = { path = "crates/localrun-core" }
+arboard = { version = "3", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+
+[profile.release]
+strip = true
+lto = "thin"

@@ -1,0 +1,80 @@
+{
+  "nav": {
+    "apps": "Apps",
+    "activity": "Actividad",
+    "settings": "Ajustes"
+  },
+  "apps": {
+    "search": "Buscar",
+    "public": "{n} dirección pública | {n} direcciones públicas",
+    "nothingPublic": "Nada público",
+    "empty": "No hay apps corriendo",
+    "emptyText": "Inicia una en este equipo o en Docker y aparecerá aquí.",
+    "noMatch": "Ninguna app coincide con tu búsqueda"
+  },
+  "app": {
+    "toggle": "Publicar {name}",
+    "details": "Detalle de {name}",
+    "open": "Abrir {address}",
+    "copy": "Copiar dirección",
+    "copied": "Dirección copiada",
+    "qr": "Mostrar código QR",
+    "qrLabel": "Código QR de {address}",
+    "opening": "Abriendo el túnel…",
+    "failed": "No se pudo publicar.",
+    "private": "No es pública",
+    "stopped": "Detenida"
+  },
+  "details": {
+    "address": "Dirección pública",
+    "private": "Solo se puede abrir en este equipo.",
+    "publish": "Publicar",
+    "unpublish": "Cerrar el túnel",
+    "open": "Abrir",
+    "openLocal": "Abrir en local",
+    "app": "App",
+    "image": "Imagen",
+    "program": "Programa",
+    "folder": "Carpeta",
+    "process": "Proceso",
+    "memory": "Memoria",
+    "cpu": "CPU",
+    "openFolder": "Abrir carpeta"
+  },
+  "port": {
+    "action": "Otro puerto",
+    "title": "Publicar otro puerto",
+    "text": "Para una app que no aparece en la lista.",
+    "label": "Puerto",
+    "invalid": "Escribe un número entre 1 y 65535.",
+    "used": "Ese puerto ya está publicado."
+  },
+  "event": {
+    "published": "Publicada",
+    "closed": "Cerrada",
+    "failed": "No se pudo abrir",
+    "lost": "El túnel se cerró solo"
+  },
+  "activity": {
+    "empty": "Aún no hay nada. Aquí verás los túneles que se abren y se cierran."
+  },
+  "copy": {
+    "done": "Copiado",
+    "failed": "No se pudo copiar"
+  },
+  "settings": {
+    "general": "General",
+    "login": "Abrir al iniciar sesión",
+    "loginText": "Queda en la barra de menú, sin abrir la ventana.",
+    "loginFailed": "No se pudo cambiar",
+    "theme": "Tema",
+    "system": "Igual que el sistema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "language": "Idioma",
+    "ready": "Listo para abrir túneles.",
+    "missing": "Falta cloudflared. Instálalo para publicar apps:",
+    "copyCommand": "Copiar comando",
+    "version": "Versión"
+  }
+}

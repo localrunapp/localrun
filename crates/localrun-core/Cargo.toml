@@ -1,0 +1,14 @@
+[package]
+name = "localrun-core"
+description = "Finds the apps running on this machine and publishes them"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[dependencies]
+listeners = "0.6"
+serde.workspace = true
+serde_json.workspace = true
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+tokio.workspace = true

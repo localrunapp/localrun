@@ -43,7 +43,7 @@ onBeforeUnmount(() => clearInterval(timer))
     <template v-if="tunnels.length">
       <div class="grid lg:grid-cols-2">
         <h2 class="px-4 pb-3 pt-8 text-xl font-bold text-highlighted sm:px-6 lg:pt-0">{{ t('tunnels.yourApps') }}</h2>
-        <p class="hidden pb-3 text-xl font-bold text-white lg:block lg:pl-14">{{ t('tunnels.live', live.length) }}</p>
+        <p class="hidden pb-3 text-xl font-bold text-on-internet lg:block lg:pl-14">{{ t('tunnels.live', live.length) }}</p>
       </div>
       <ul class="pb-16">
         <TunnelRow v-for="tunnel in tunnels" :key="tunnel.id" :tunnel="tunnel" @edit="editingId = tunnel.id" />

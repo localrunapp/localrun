@@ -1,6 +1,6 @@
 export default defineAppConfig({
   ui: {
-    colors: { primary: 'blue', neutral: 'zinc' },
+    colors: { primary: 'signal', neutral: 'zinc' },
   },
   seo: {
     titleTemplate: '%s · LocalRun',

@@ -24,7 +24,7 @@ const minutesLeft = computed(() => {
   return Math.max(0, Math.ceil(PINGGY_MINUTES - elapsed))
 })
 
-const actionClass = 'text-white hover:bg-white/15 active:bg-white/20 focus-visible:ring-white'
+const actionClass = 'text-on-internet hover:bg-on-internet/10 active:bg-on-internet/15 focus-visible:ring-on-internet'
 </script>
 
 <template>
@@ -55,8 +55,8 @@ const actionClass = 'text-white hover:bg-white/15 active:bg-white/20 focus-visib
     </div>
 
     <div
-      class="flex items-center border-internet px-4 py-4 sm:px-6 lg:min-h-24 lg:border-t-2 lg:border-t-white/25 lg:bg-transparent lg:pl-0 lg:text-white"
-      :class="live ? 'bg-internet text-white' : 'text-toned'"
+      class="flex items-center border-internet px-4 py-4 sm:px-6 lg:min-h-24 lg:border-t-2 lg:border-t-on-internet/15 lg:bg-transparent lg:pl-0 lg:text-on-internet"
+      :class="live ? 'bg-internet text-on-internet' : 'text-toned'"
       aria-live="polite"
     >
       <div v-if="state !== 'closed'" class="wire hidden w-10 shrink-0 lg:block" :class="{ 'opacity-40': !live }" data-live="true" aria-hidden="true" />
@@ -65,7 +65,7 @@ const actionClass = 'text-white hover:bg-white/15 active:bg-white/20 focus-visib
         <div class="min-w-0 flex-1 lg:pl-4">
           <a
             :href="tunnel.public_url!" target="_blank" rel="noopener"
-            class="font-mono text-lg font-medium lg:text-base 2xl:text-lg underline-offset-4 [overflow-wrap:anywhere] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            class="font-mono text-lg font-medium lg:text-base 2xl:text-lg underline-offset-4 [overflow-wrap:anywhere] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-on-internet"
           >{{ address }}</a>
           <p class="mt-0.5 flex flex-wrap gap-x-3 text-internet-soft">
             <span>{{ provider }}</span>
@@ -73,7 +73,7 @@ const actionClass = 'text-white hover:bg-white/15 active:bg-white/20 focus-visib
               <UIcon name="i-lucide-lock" class="size-4" />{{ t('tunnel.protected') }}
             </span>
             <span v-if="minutesLeft">{{ t('tunnel.minutesLeft', { count: minutesLeft }) }}</span>
-            <strong v-else-if="minutesLeft === 0" class="text-white">{{ t('tunnel.expired') }}</strong>
+            <strong v-else-if="minutesLeft === 0" class="text-on-internet">{{ t('tunnel.expired') }}</strong>
           </p>
         </div>
         <div class="ml-2 flex shrink-0">
@@ -89,7 +89,7 @@ const actionClass = 'text-white hover:bg-white/15 active:bg-white/20 focus-visib
       <p v-else-if="state === 'opening'" class="lg:pl-4">{{ t('tunnel.opening') }}</p>
       <p v-else-if="state === 'closing'" class="lg:pl-4">{{ t('tunnel.closing') }}</p>
       <div v-else-if="failure" class="min-w-0 lg:pl-6">
-        <p class="flex items-center gap-2 font-bold text-error lg:text-white">
+        <p class="flex items-center gap-2 font-bold text-error lg:text-on-internet">
           <UIcon name="i-lucide-triangle-alert" class="size-5 shrink-0" />{{ t('tunnel.failed') }}
         </p>
         <p class="line-clamp-3 [overflow-wrap:anywhere] lg:text-internet-soft">{{ failure }}</p>

@@ -119,12 +119,12 @@ async function submit() {
       </div>
     </div>
 
-    <div class="bg-internet px-4 py-6 text-white sm:px-6 lg:bg-transparent lg:px-0 lg:pb-12 lg:pt-14">
+    <div class="bg-internet px-4 py-6 text-on-internet sm:px-6 lg:bg-transparent lg:px-0 lg:pb-12 lg:pt-14">
       <div class="flex items-center lg:h-15">
         <div class="wire hidden w-10 lg:block" :data-live="Boolean(port)" :class="{ 'opacity-40': !port }" aria-hidden="true" />
         <button
           type="submit"
-          class="w-full rounded-md bg-white px-8 py-3.5 text-xl font-bold text-signal-700 hover:bg-signal-100 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-white sm:w-auto"
+          class="w-full rounded-md bg-on-internet px-8 py-3.5 text-xl font-bold text-white hover:bg-on-internet/85 focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-on-internet sm:w-auto"
         >
           {{ t('composer.publish') }}
         </button>

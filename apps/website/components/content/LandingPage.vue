@@ -55,13 +55,13 @@ const copy = useSiteCopy()
       </div>
     </UContainer>
 
-    <div class="bg-zinc-950 text-zinc-300">
+    <div class="bg-(--ink) text-zinc-300">
       <UContainer class="py-16 md:py-24">
         <h2 class="text-3xl font-bold tracking-tight text-white md:text-4xl">{{ copy.status.title }}</h2>
         <p class="mt-4 max-w-[56ch]">{{ copy.status.text }}</p>
         <div class="mt-10 grid gap-10 md:grid-cols-3">
           <div v-for="(column, index) in copy.status.columns" :key="column.name">
-            <h3 class="border-b-2 pb-3 font-semibold text-white" :class="['border-blue-500', 'border-zinc-500', 'border-dashed border-zinc-600'][index]">
+            <h3 class="border-b-2 pb-3 font-semibold text-white" :class="['border-(--color-signal-400)', 'border-zinc-500', 'border-dashed border-zinc-600'][index]">
               {{ column.name }}
             </h3>
             <ul class="mt-4 space-y-2.5">
@@ -69,7 +69,7 @@ const copy = useSiteCopy()
             </ul>
           </div>
         </div>
-        <NuxtLink :to="localePath('/project/roadmap')" class="mt-10 inline-block font-medium text-white underline underline-offset-4 hover:text-blue-300">
+        <NuxtLink :to="localePath('/project/roadmap')" class="mt-10 inline-block font-medium text-white underline underline-offset-4 hover:text-(--color-signal-300)">
           {{ copy.status.link }}
         </NuxtLink>
       </UContainer>

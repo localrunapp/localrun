@@ -88,7 +88,7 @@ Each app has its own README. To send a change, read [CONTRIBUTING.md](CONTRIBUTI
 | `cli-vX.Y.Z` | CLI tarballs for macOS, Linux and Windows on the GitHub release |
 | `tunnel-agent-vX.Y.Z` | `ghcr.io/localrunapp/{cloudflared,ngrok,pinggy}` |
 
-The website is published from `main`.
+The website is a Docker image built from `main` ([apps/website](apps/website/README.md)).
 
 ## License
 

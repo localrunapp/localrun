@@ -1,5 +1,5 @@
-use std::collections::{HashMap, HashSet, VecDeque};
-use std::hash::{BuildHasher, RandomState};
+use std::collections::{BTreeMap, HashMap, VecDeque};
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -8,12 +8,10 @@ use serde::Serialize;
 use crate::{lock, now};
 
 const MINUTE: u64 = 60_000;
-const MINUTES_SHOWN: usize = 60;
 const RECENT_KEPT: usize = 50;
-const TOP_SHOWN: usize = 6;
-/// Limits for addresses that receive a scan or an attack.
-const NAMES_KEPT: usize = 500;
-const VISITORS_KEPT: usize = 100_000;
+/// Limits of each minute, for addresses that receive a scan or an attack.
+const NAMES_KEPT: usize = 100;
+const VISITORS_KEPT: usize = 10_000;
 
 /// A request that came through a tunnel.
 #[derive(Clone, Debug, Serialize)]
@@ -37,64 +35,112 @@ pub(crate) struct Visitor {
     pub agent: String,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Device {
-    Phone,
-    Computer,
-    /// Programs, such as webhooks and crawlers.
-    Program,
-}
-
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Count {
     pub name: String,
     pub requests: u64,
 }
 
+/// Connections count as requests when the protocol is not HTTP.
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct Traffic {
     pub requests: u64,
-    pub visitors: usize,
+    pub visitors: u64,
     /// Answers with a code of 500 or more.
     pub errors: u64,
     pub bytes_received: u64,
     pub bytes_sent: u64,
     pub average_milliseconds: u64,
-    /// Requests of each of the last 60 minutes, oldest first.
-    pub per_minute: Vec<u64>,
+    /// Requests over time, oldest first.
+    pub series: Vec<u64>,
+    /// How long each part of the series is.
+    pub series_minutes: u64,
+    /// Milliseconds since 1970.
+    pub series_start: u64,
     pub paths: Vec<Count>,
     pub countries: Vec<Count>,
-    pub devices: Vec<(Device, u64)>,
+    /// `phone`, `computer` or `program`.
+    pub devices: Vec<Count>,
     pub statuses: Vec<Count>,
-    /// Newest first.
+    /// Since LocalRun started, newest first.
     pub recent: Vec<Request>,
 }
 
-#[derive(Default)]
-struct Totals {
-    requests: u64,
-    errors: u64,
-    bytes_received: u64,
-    bytes_sent: u64,
-    milliseconds: u64,
-    minutes: VecDeque<(u64, u64)>,
-    visitors: HashSet<u64>,
-    paths: HashMap<String, u64>,
-    countries: HashMap<String, u64>,
-    devices: HashMap<Device, u64>,
-    statuses: HashMap<String, u64>,
-    recent: VecDeque<Request>,
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(crate) enum Kind {
+    Visitor,
+    Path,
+    Country,
+    Device,
+    Status,
 }
 
-/// Counts in memory what comes through a tunnel. The addresses of the visitors are not kept, only a number made from them.
+impl Kind {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Visitor => "visitor",
+            Self::Path => "path",
+            Self::Country => "country",
+            Self::Device => "device",
+            Self::Status => "status",
+        }
+    }
+}
+
+/// What came in a minute.
+#[derive(Debug, Default)]
+pub(crate) struct Minute {
+    pub requests: u64,
+    pub errors: u64,
+    pub received: u64,
+    pub sent: u64,
+    pub milliseconds: u64,
+    pub counts: HashMap<(Kind, String), u64>,
+    names: HashMap<Kind, usize>,
+}
+
+impl Minute {
+    fn count(&mut self, kind: Kind, name: String) {
+        if let Some(requests) = self.counts.get_mut(&(kind, name.clone())) {
+            *requests += 1;
+            return;
+        }
+        let names = self.names.entry(kind).or_default();
+        let limit = if kind == Kind::Visitor {
+            VISITORS_KEPT
+        } else {
+            NAMES_KEPT
+        };
+        if *names < limit {
+            *names += 1;
+            self.counts.insert((kind, name), 1);
+        }
+    }
+}
+
+#[derive(Default)]
+struct Pending {
+    minutes: BTreeMap<u64, Minute>,
+    recent: VecDeque<Request>,
+    last_id: u64,
+}
+
+/// Counts what comes through the tunnels of an app until it is saved.
 #[derive(Default)]
 pub(crate) struct Counter {
-    totals: Mutex<Totals>,
-    hasher: RandomState,
+    pending: Mutex<Pending>,
+    /// Mixed with the addresses of the visitors, which are not kept.
+    salt: String,
 }
 
 impl Counter {
+    pub fn new(salt: &str) -> Self {
+        Self {
+            salt: salt.into(),
+            ..Self::default()
+        }
+    }
+
     pub fn request(
         &self,
         visitor: &Visitor,
@@ -103,141 +149,90 @@ impl Counter {
         status: u16,
         took: Duration,
     ) {
-        self.request_at(now(), visitor, method, path, status, took);
-    }
-
-    fn request_at(
-        &self,
-        at: u64,
-        visitor: &Visitor,
-        method: &str,
-        path: &str,
-        status: u16,
-        took: Duration,
-    ) {
+        let at = now();
         let milliseconds = took.as_millis() as u64;
-        let mut totals = lock(&self.totals);
-        totals.requests += 1;
-        totals.milliseconds += milliseconds;
+        let mut pending = lock(&self.pending);
+        let minute = pending.minutes.entry(at / MINUTE).or_default();
+        minute.requests += 1;
+        minute.milliseconds += milliseconds;
         if status >= 500 {
-            totals.errors += 1;
-        }
-        let minute = at / MINUTE;
-        match totals.minutes.back_mut() {
-            Some((last, requests)) if *last == minute => *requests += 1,
-            _ => totals.minutes.push_back((minute, 1)),
-        }
-        if totals.minutes.len() > MINUTES_SHOWN {
-            totals.minutes.pop_front();
+            minute.errors += 1;
         }
         if let Some(ip) = &visitor.ip {
-            if totals.visitors.len() < VISITORS_KEPT {
-                totals.visitors.insert(self.hasher.hash_one(ip));
-            }
+            minute.count(Kind::Visitor, self.disguise(ip));
         }
-        count(&mut totals.paths, path);
+        minute.count(Kind::Path, path.into());
         if let Some(country) = &visitor.country {
-            count(&mut totals.countries, country);
+            minute.count(Kind::Country, country.clone());
         }
-        *totals.devices.entry(device(&visitor.agent)).or_default() += 1;
-        count(&mut totals.statuses, &status.to_string());
+        minute.count(Kind::Device, device(&visitor.agent).into());
+        minute.count(Kind::Status, status.to_string());
+        pending.last_id += 1;
         let request = Request {
-            id: totals.requests,
+            id: pending.last_id,
             at,
             method: method.into(),
             path: path.into(),
             status,
             milliseconds,
         };
-        totals.recent.push_front(request);
-        totals.recent.truncate(RECENT_KEPT);
+        pending.recent.push_front(request);
+        pending.recent.truncate(RECENT_KEPT);
+    }
+
+    /// For protocols without requests.
+    pub fn connection(&self) {
+        self.minute(|minute| minute.requests += 1);
+    }
+
+    pub fn failure(&self) {
+        self.minute(|minute| minute.errors += 1);
     }
 
     pub fn received(&self, bytes: usize) {
-        lock(&self.totals).bytes_received += bytes as u64;
+        self.minute(|minute| minute.received += bytes as u64);
     }
 
     pub fn sent(&self, bytes: usize) {
-        lock(&self.totals).bytes_sent += bytes as u64;
+        self.minute(|minute| minute.sent += bytes as u64);
     }
 
-    pub fn traffic(&self) -> Traffic {
-        self.traffic_at(now())
+    /// What was not saved yet.
+    pub fn take(&self) -> Vec<(u64, Minute)> {
+        std::mem::take(&mut lock(&self.pending).minutes)
+            .into_iter()
+            .collect()
     }
 
-    fn traffic_at(&self, at: u64) -> Traffic {
-        let totals = lock(&self.totals);
-        let first = (at / MINUTE + 1).saturating_sub(MINUTES_SHOWN as u64);
-        let mut per_minute = vec![0; MINUTES_SHOWN];
-        for (minute, requests) in &totals.minutes {
-            let shown = minute
-                .checked_sub(first)
-                .and_then(|index| per_minute.get_mut(index as usize));
-            if let Some(shown) = shown {
-                *shown = *requests;
-            }
-        }
-        let mut devices: Vec<_> = totals
-            .devices
-            .iter()
-            .map(|(&key, &value)| (key, value))
-            .collect();
-        devices.sort_by_key(|(_, requests)| std::cmp::Reverse(*requests));
-        Traffic {
-            requests: totals.requests,
-            visitors: totals.visitors.len(),
-            errors: totals.errors,
-            bytes_received: totals.bytes_received,
-            bytes_sent: totals.bytes_sent,
-            average_milliseconds: totals
-                .milliseconds
-                .checked_div(totals.requests)
-                .unwrap_or(0),
-            per_minute,
-            paths: top(&totals.paths),
-            countries: top(&totals.countries),
-            devices,
-            statuses: top(&totals.statuses),
-            recent: totals.recent.iter().cloned().collect(),
-        }
+    pub fn recent(&self) -> Vec<Request> {
+        lock(&self.pending).recent.iter().cloned().collect()
+    }
+
+    fn minute(&self, change: impl FnOnce(&mut Minute)) {
+        change(
+            lock(&self.pending)
+                .minutes
+                .entry(now() / MINUTE)
+                .or_default(),
+        );
+    }
+
+    fn disguise(&self, ip: &str) -> String {
+        let mut hasher = DefaultHasher::new();
+        (&self.salt, ip).hash(&mut hasher);
+        format!("{:016x}", hasher.finish())
     }
 }
 
-fn count(counts: &mut HashMap<String, u64>, name: &str) {
-    if let Some(requests) = counts.get_mut(name) {
-        *requests += 1;
-    } else if counts.len() < NAMES_KEPT {
-        counts.insert(name.into(), 1);
-    }
-}
-
-fn top(counts: &HashMap<String, u64>) -> Vec<Count> {
-    let mut list: Vec<Count> = counts
-        .iter()
-        .map(|(name, &requests)| Count {
-            name: name.clone(),
-            requests,
-        })
-        .collect();
-    list.sort_by(|one, other| {
-        other
-            .requests
-            .cmp(&one.requests)
-            .then_with(|| one.name.cmp(&other.name))
-    });
-    list.truncate(TOP_SHOWN);
-    list
-}
-
-fn device(agent: &str) -> Device {
+fn device(agent: &str) -> &'static str {
     let agent = agent.to_lowercase();
     let has = |words: &[&str]| words.iter().any(|word| agent.contains(word));
     if !agent.starts_with("mozilla/") || has(&["bot", "crawl", "spider", "headless"]) {
-        Device::Program
+        "program"
     } else if has(&["mobile", "android", "iphone", "ipad"]) {
-        Device::Phone
+        "phone"
     } else {
-        Device::Computer
+        "computer"
     }
 }
 
@@ -254,73 +249,56 @@ mod tests {
     }
 
     #[test]
-    fn adds_up_the_requests() {
-        let counter = Counter::default();
-        let at = 100 * MINUTE;
-        let took = Duration::from_millis;
-        counter.request_at(at - MINUTE, &visitor("1.1.1.1"), "GET", "/", 200, took(10));
-        counter.request_at(at, &visitor("1.1.1.1"), "GET", "/", 500, took(30));
-        counter.request_at(at, &visitor("2.2.2.2"), "POST", "/pay", 200, took(20));
-        let traffic = counter.traffic_at(at);
+    fn counts_until_it_is_taken() {
+        let counter = Counter::new("salt");
+        for (ip, status) in [("1.1.1.1", 200), ("1.1.1.1", 500), ("2.2.2.2", 200)] {
+            counter.request(
+                &visitor(ip),
+                "GET",
+                "/pay",
+                status,
+                Duration::from_millis(10),
+            );
+        }
+        let taken = counter.take();
+        // The clock may move to another minute in between
+        let total =
+            |value: fn(&Minute) -> u64| taken.iter().map(|(_, minute)| value(minute)).sum::<u64>();
         assert_eq!(
-            (traffic.requests, traffic.visitors, traffic.errors),
-            (3, 2, 1)
+            (
+                total(|minute| minute.requests),
+                total(|minute| minute.errors)
+            ),
+            (3, 1)
         );
-        assert_eq!(traffic.average_milliseconds, 20);
-        assert_eq!(traffic.per_minute[58..], [1, 2]);
-        assert_eq!(
-            traffic.paths[0],
-            Count {
-                name: "/".into(),
-                requests: 2
-            }
-        );
-        assert_eq!(traffic.recent[0].path, "/pay");
-        assert_eq!(traffic.devices, [(Device::Phone, 3)]);
-    }
-
-    #[test]
-    fn forgets_the_minutes_that_are_not_shown() {
-        let counter = Counter::default();
-        counter.request_at(
-            5 * MINUTE,
-            &visitor("1.1.1.1"),
-            "GET",
-            "/",
-            200,
-            Duration::ZERO,
-        );
-        assert_eq!(
-            counter
-                .traffic_at(65 * MINUTE)
-                .per_minute
-                .iter()
-                .sum::<u64>(),
-            0
-        );
-        assert_eq!(counter.traffic_at(64 * MINUTE).per_minute[0], 1);
+        assert_eq!(total(|minute| minute.milliseconds), 30);
+        let paths = total(|minute| minute.counts[&(Kind::Path, "/pay".into())]);
+        assert_eq!(paths, 3);
+        let names = taken.iter().flat_map(|(_, minute)| minute.counts.keys());
+        assert!(names.clone().all(|(_, name)| !name.contains("1.1.1.1")));
+        assert!(counter.take().is_empty());
+        assert_eq!(counter.recent().len(), 3);
     }
 
     #[test]
     fn tells_programs_from_people() {
-        assert_eq!(device("Stripe/1.0 (+https://stripe.com)"), Device::Program);
-        assert_eq!(
-            device("Mozilla/5.0 (compatible; Googlebot/2.1)"),
-            Device::Program
-        );
+        assert_eq!(device("Stripe/1.0 (+https://stripe.com)"), "program");
+        assert_eq!(device("Mozilla/5.0 (compatible; Googlebot/2.1)"), "program");
         assert_eq!(
             device("Mozilla/5.0 (Macintosh; Intel Mac OS X)"),
-            Device::Computer
+            "computer"
         );
-        assert_eq!(device(""), Device::Program);
+        assert_eq!(device(""), "program");
     }
 
     #[test]
     fn limits_the_names_it_keeps() {
-        let mut counts = HashMap::new();
+        let mut minute = Minute::default();
         for number in 0..NAMES_KEPT + 10 {
-            count(&mut counts, &number.to_string());
+            minute.count(Kind::Path, number.to_string());
         }
-        assert_eq!(counts.len(), NAMES_KEPT);
+        minute.count(Kind::Path, "0".into());
+        assert_eq!(minute.counts.len(), NAMES_KEPT);
+        assert_eq!(minute.counts[&(Kind::Path, "0".into())], 2);
     }
 }

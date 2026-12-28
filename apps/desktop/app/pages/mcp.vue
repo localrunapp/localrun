@@ -3,7 +3,7 @@ import { invoke } from '@tauri-apps/api/core'
 
 interface Agents { enabled: boolean, url: string, token: string, error: string | null }
 
-const TOOLS = ['list_apps', 'app_traffic', 'unpublish_app', 'publish_app'] as const
+const TOOLS = ['list_apps', 'app_traffic', 'all_traffic', 'publish_options', 'unpublish_app', 'publish_app'] as const
 
 const { t } = useI18n()
 const errorText = useErrorText()

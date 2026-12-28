@@ -12,6 +12,8 @@ export interface App {
   url: string | null
   /** The address of its own that it has in an account. */
   host: string | null
+  provider: Provider
+  protocol: Protocol
   published_at: number | null
 }
 
@@ -52,13 +54,13 @@ export function useApps() {
     apps.value = apps.value?.map(app => app.port === port ? { ...app, ...change } : app)
   }
 
-  /** Answers whether the app has an address now. */
-  async function publish(port: number) {
+  /** Answers whether the app has an address now. The way is remembered. */
+  async function publish(port: number, way?: Way) {
     const { [port]: _, ...others } = failures.value
     failures.value = others
     mark(port, { visibility: 'opening' })
     try {
-      const copied = await invoke<boolean>('publish', { port })
+      const copied = await invoke<boolean>('publish', { port, way: way ?? null })
       if (copied) toast.add({ title: t('app.copied'), icon: 'i-lucide-check', color: 'success', duration: 2500 })
       return true
     }

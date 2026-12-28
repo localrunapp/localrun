@@ -1,7 +1,16 @@
 /** The engine answers in English. */
 const KNOWN: [RegExp, string][] = [
   [/^cloudflared is not installed/, 'missing'],
-  [/^Cloudflare took too long/, 'slow'],
+  [/^pinggy is not installed/, 'missingPinggy'],
+  [/^(?<provider>\w+) took too long/, 'slow'],
+  [/^Connect your ngrok account first/, 'noNgrok'],
+  [/^That provider does not offer/, 'notOffered'],
+  [/^That is not a valid token/, 'invalidToken'],
+  [/^That is not an address of ngrok/, 'ngrokAddress'],
+  [/ERR_NGROK_(105|106|107|4018)\b/, 'ngrokToken'],
+  [/ERR_NGROK_8013\b/, 'ngrokCard'],
+  [/ERR_NGROK_108\b/, 'ngrokSessions'],
+  [/ERR_NGROK_(725|727|729)\b/, 'ngrokLimit'],
   [/^Cloudflare: there is no connection/, 'offline'],
   [/^No app answers on port (?<port>\d+)/, 'noApp'],
   [/^Port (?<port>\d+) is not available/, 'portBusy'],

@@ -117,7 +117,8 @@ El agente sigue conectado a `127.0.0.1` en tu Mac. Se agrega `list_machines`, y 
 | Varios equipos en la misma red o con Tailscale | Sí | Sí |
 | Varios equipos en cualquier lugar | Con tu propio hub | Sí, sin instalar nada |
 | Aviso de equipo o dirección caída | Con tu propio hub | Sí |
-| Historial de métricas | 30 días con tu propio hub | 30 días |
+| Historial de métricas de cada equipo, 30 días | Sí | Sí |
+| Historial de todos los equipos juntos, aunque estén apagados | Con tu propio hub | Sí |
 | Respaldo cifrado | Con tu propio hub | Automático |
 
 Cumple la regla anterior: lo que corre en tus equipos es gratis, y se paga por lo que LocalRun opera. Seguridad, MCP y proveedores

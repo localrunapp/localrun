@@ -88,9 +88,23 @@ async fn authorize(expected: String, request: Request, next: Next) -> Response {
 
 #[cfg(test)]
 mod tests {
+    use localrun_core::{Protocol, Provider};
+
     use super::*;
+    use crate::approvals::Approval;
     use serde_json::{json, Value};
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    fn shop() -> Approval {
+        Approval {
+            id: 0,
+            app: "shop".into(),
+            port: 3000,
+            host: None,
+            provider: Provider::default(),
+            protocol: Protocol::default(),
+        }
+    }
 
     async fn start(approvals: Arc<Approvals>) -> Server {
         Server::start(0, "secret", Arc::default(), approvals)
@@ -127,7 +141,14 @@ mod tests {
         names.sort();
         assert_eq!(
             names,
-            ["app_traffic", "list_apps", "publish_app", "unpublish_app"]
+            [
+                "all_traffic",
+                "app_traffic",
+                "list_apps",
+                "publish_app",
+                "publish_options",
+                "unpublish_app"
+            ]
         );
     }
 
@@ -151,12 +172,23 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn does_not_ask_for_what_no_provider_offers() {
+        let approvals = Arc::new(Approvals::new(|| panic!("it asked")));
+        let server = start(approvals).await;
+        let arguments = json!({ "port": 9, "protocol": "udp", "provider": "cloudflare" });
+        let publish = json!({ "name": "publish_app", "arguments": arguments });
+        let (_, answer) = call(&server, "secret", "tools/call", publish).await;
+        let text = answer["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(text.contains("does not offer"), "{text}");
+    }
+
+    #[tokio::test]
     async fn waits_for_the_answer_of_the_user() {
         let approvals = Arc::new(Approvals::new(|| {}));
         for allowed in [true, false] {
             let asked = {
                 let approvals = approvals.clone();
-                tokio::spawn(async move { approvals.ask("shop".into(), 3000, None).await })
+                tokio::spawn(async move { approvals.ask(shop()).await })
             };
             while approvals.list().is_empty() {
                 tokio::task::yield_now().await;
@@ -167,7 +199,7 @@ mod tests {
         // An agent that leaves takes its question with it
         let asked = {
             let approvals = approvals.clone();
-            tokio::spawn(async move { approvals.ask("shop".into(), 3000, None).await })
+            tokio::spawn(async move { approvals.ask(shop()).await })
         };
         while approvals.list().is_empty() {
             tokio::task::yield_now().await;

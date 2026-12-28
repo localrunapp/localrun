@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::sync::{Mutex, MutexGuard};
 use std::time::Duration;
 
+use localrun_core::{Protocol, Provider};
 use serde::Serialize;
 use tokio::sync::oneshot;
 use tokio::time::timeout;
@@ -16,6 +17,8 @@ pub struct Approval {
     pub port: u16,
     /// Missing when the address will be random.
     pub host: Option<String>,
+    pub provider: Provider,
+    pub protocol: Protocol,
 }
 
 #[derive(Default)]
@@ -53,18 +56,13 @@ impl Approvals {
     }
 
     /// No answer in two minutes is a no.
-    pub(crate) async fn ask(&self, app: String, port: u16, host: Option<String>) -> bool {
+    pub(crate) async fn ask(&self, approval: Approval) -> bool {
         let (sender, answer) = oneshot::channel();
         let id = {
             let mut pending = self.lock();
             pending.last_id += 1;
             let id = pending.last_id;
-            let approval = Approval {
-                id,
-                app,
-                port,
-                host,
-            };
+            let approval = Approval { id, ..approval };
             pending.waiting.insert(id, (approval, sender));
             id
         };

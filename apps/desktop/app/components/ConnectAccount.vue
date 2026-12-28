@@ -35,8 +35,8 @@ watch(open, () => {
 </script>
 
 <template>
-  <UModal v-model:open="open" :title="t('connect.title')" :description="t('connect.text')">
-    <UButton icon="i-lucide-plus" :label="t('connect.action')" />
+  <UModal v-model:open="open" :title="t('connect.title', { name: 'Cloudflare' })" :description="t('connect.text')">
+    <UButton color="neutral" variant="outline" :label="t('connect.submit')" :aria-label="t('connect.title', { name: 'Cloudflare' })" />
     <template #body>
       <p class="text-highlighted">{{ t('connect.create') }}</p>
       <ul class="mt-2 font-mono text-sm text-toned">

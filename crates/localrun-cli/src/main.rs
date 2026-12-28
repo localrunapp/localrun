@@ -1,8 +1,8 @@
 use std::process::ExitCode;
 use std::time::Duration;
 
-use clap::{Parser, Subcommand};
-use localrun_core::{Engine, Tunnel};
+use clap::{Parser, Subcommand, ValueEnum};
+use localrun_core::{Engine, Plan, Protocol, Provider, Way, Who};
 
 /// Give your localhost a public address.
 #[derive(Parser)]
@@ -14,6 +14,12 @@ use localrun_core::{Engine, Tunnel};
 struct Arguments {
     /// Port of the app to publish
     port: Option<u16>,
+    /// What the app speaks
+    #[arg(short, long, value_enum, default_value = "http")]
+    protocol: Kind,
+    /// Who opens the tunnel. By default, one that is ready for the protocol
+    #[arg(short, long, value_enum)]
+    with: Option<With>,
     #[command(subcommand)]
     command: Option<Action>,
 }
@@ -24,6 +30,42 @@ enum Action {
     Ls,
 }
 
+#[derive(Clone, Copy, ValueEnum)]
+enum Kind {
+    Http,
+    Tcp,
+    Tls,
+    Udp,
+}
+
+impl From<Kind> for Protocol {
+    fn from(value: Kind) -> Self {
+        match value {
+            Kind::Http => Self::Http,
+            Kind::Tcp => Self::Tcp,
+            Kind::Tls => Self::Tls,
+            Kind::Udp => Self::Udp,
+        }
+    }
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum With {
+    Cloudflare,
+    Ngrok,
+    Pinggy,
+}
+
+impl From<With> for Provider {
+    fn from(value: With) -> Self {
+        match value {
+            With::Cloudflare => Self::Cloudflare,
+            With::Ngrok => Self::Ngrok,
+            With::Pinggy => Self::Pinggy,
+        }
+    }
+}
+
 #[tokio::main]
 async fn main() -> ExitCode {
     let arguments = Arguments::parse();
@@ -32,7 +74,7 @@ async fn main() -> ExitCode {
             list().await;
             Ok(())
         }
-        (None, Some(port)) => publish(port).await,
+        (None, Some(port)) => publish(port, arguments.protocol, arguments.with).await,
         (None, None) => Ok(()),
     };
     match result {
@@ -62,38 +104,54 @@ async fn list() {
     }
 }
 
-async fn publish(port: u16) -> Result<(), String> {
-    let app = localrun_core::at_port(port)
-        .await
-        .ok_or_else(|| format!("No app answers on port {port}"))?;
+async fn publish(port: u16, protocol: Kind, provider: Option<With>) -> Result<(), String> {
+    let engine = Engine::temporary();
+    let way = engine.way(port, Some(protocol.into()), provider.map(Into::into))?;
+    if let Some(notice) = notice(&engine, &way) {
+        println!("{notice}");
+    }
     println!("Opening a tunnel to localhost:{port}...");
-    let tunnel = tokio::select! {
-        tunnel = Tunnel::open(app.address) => tunnel?,
+    let url = tokio::select! {
+        url = engine.publish_by(port, way, Who::User) => url?,
         _ = stop_requested() => return Ok(()),
     };
     // Kept open because some systems lose the text when the clipboard closes
     let mut clipboard = arboard::Clipboard::new().ok();
     let copied = clipboard
         .as_mut()
-        .is_some_and(|clipboard| clipboard.set_text(&tunnel.url).is_ok());
-    println!("\n  {}\n", tunnel.url);
+        .is_some_and(|clipboard| clipboard.set_text(&url).is_ok());
+    println!("\n  {url}\n");
     println!(
         "{}Press Ctrl+C to close it.",
         if copied { "Copied. " } else { "" }
     );
 
-    let stop = stop_requested();
-    tokio::pin!(stop);
-    while tunnel.is_alive() {
-        tokio::select! {
-            _ = &mut stop => {
-                tunnel.close().await;
-                return Ok(());
-            }
-            _ = tokio::time::sleep(Duration::from_secs(1)) => {}
+    let closed = async {
+        while engine.is_open(port) {
+            tokio::time::sleep(Duration::from_secs(1)).await;
         }
+    };
+    let result = tokio::select! {
+        _ = stop_requested() => Ok(()),
+        _ = closed => Err("The tunnel closed".into()),
+        _ = engine.keep_history() => Ok(()),
+    };
+    engine.close_all().await;
+    result
+}
+
+/// What the user should know before opening the tunnel.
+fn notice(engine: &Engine, way: &Way) -> Option<&'static str> {
+    let offers = engine.offers();
+    let offer = offers
+        .iter()
+        .find(|offer| offer.provider == way.provider && offer.protocol == way.protocol)?;
+    match offer.plan {
+        Plan::Hour => Some("Free tunnels of Pinggy close after 60 minutes, and their address shows your public IP."),
+        Plan::Card => Some("ngrok asks for a payment card in your account for this, even in its free plan."),
+        Plan::Paid => Some("This needs a paid plan of the provider."),
+        _ => None,
     }
-    Err("The tunnel closed".into())
 }
 
 /// Ctrl+C, or the terminal or the system closing the program.

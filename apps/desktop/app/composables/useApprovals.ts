@@ -5,6 +5,8 @@ export interface Approval {
   app: string
   port: number
   host: string | null
+  provider: Provider
+  protocol: Protocol
 }
 
 const ASK_EVERY = 1000

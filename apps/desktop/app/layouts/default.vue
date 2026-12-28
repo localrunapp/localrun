@@ -7,6 +7,7 @@ useRefresh()
 const isCurrent = (path: string) => route.path === path || (path === '/' && route.path.startsWith('/apps/'))
 const items = computed(() => [
   { to: '/', label: t('nav.apps'), icon: 'i-lucide-layout-list', count: published.value.length },
+  { to: '/traffic', label: t('nav.traffic'), icon: 'i-lucide-chart-column' },
   { to: '/activity', label: t('nav.activity'), icon: 'i-lucide-history' },
   { to: '/providers', label: t('nav.providers'), icon: 'i-lucide-globe' },
   { to: '/mcp', label: 'MCP', icon: 'i-lucide-bot' },

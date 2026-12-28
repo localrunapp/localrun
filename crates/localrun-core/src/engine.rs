@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use serde::Serialize;
 use tokio::sync::Mutex as AsyncMutex;
@@ -7,12 +8,20 @@ use tokio::sync::Mutex as AsyncMutex;
 use crate::accounts::{AccountView, Accounts};
 use crate::detect::{self, App, Detector};
 use crate::proxy::Proxy;
+use crate::relay::Relay;
+use crate::store::{Period, Store, Summary};
 use crate::traffic::{Counter, Traffic};
 use crate::tunnel::Tunnel;
 use crate::usage::{Meter, Usage};
-use crate::{lock, now};
+use crate::way::{self, Missing, Offer, Plan, Protocol, Provider, Tools, Way};
+use crate::{lock, ngrok, now, programs};
 
 const EVENTS_KEPT: usize = 200;
+const NO_NGROK: &str = "Connect your ngrok account first";
+const NOTHING_READY: &str = "No provider is ready for that protocol. Connect one in LocalRun";
+const UNAVAILABLE: &str = "That provider does not offer that protocol";
+const SAVE_EVERY: Duration = Duration::from_secs(30);
+const TIDY_EVERY: u32 = 120;
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -32,6 +41,8 @@ pub struct AppView {
     pub url: Option<String>,
     /// The address of its own that it has in an account.
     pub host: Option<String>,
+    pub provider: Provider,
+    pub protocol: Protocol,
     /// Milliseconds since 1970.
     pub published_at: Option<u64>,
 }
@@ -79,8 +90,26 @@ struct Published {
     /// Missing while it opens.
     tunnel: Option<Tunnel>,
     /// Lives as long as the tunnel.
-    _proxy: Option<Proxy>,
+    _between: Option<Between>,
+    way: Way,
+    /// The scan finds it. The others are not known to have stopped.
+    listed: bool,
     since: u64,
+}
+
+/// What counts the traffic.
+enum Between {
+    Http(#[allow(dead_code)] Proxy),
+    Other(#[allow(dead_code)] Relay),
+}
+
+/// The providers that need a token, and whether LocalRun has it.
+#[derive(Clone, Copy, Debug, Serialize)]
+pub struct Providers {
+    pub ngrok: bool,
+    pub pinggy: bool,
+    /// Whether the program of Pinggy is installed, which only UDP needs.
+    pub pinggy_program: bool,
 }
 
 #[derive(Default)]
@@ -89,8 +118,8 @@ pub struct Engine {
     detected: Mutex<Vec<App>>,
     published: Mutex<BTreeMap<u16, Published>>,
     history: Mutex<History>,
-    /// By port, since LocalRun started.
-    counters: Mutex<BTreeMap<u16, Arc<Counter>>>,
+    counters: Mutex<BTreeMap<(String, u16), Arc<Counter>>>,
+    store: Store,
     accounts: Accounts,
     meter: Meter,
 }
@@ -100,6 +129,16 @@ impl Engine {
     pub fn load() -> Self {
         Self {
             accounts: Accounts::load(),
+            store: Store::load(),
+            ..Self::default()
+        }
+    }
+
+    /// For one tunnel. It uses the accounts, but not the fixed addresses, which belong to the app.
+    pub fn temporary() -> Self {
+        Self {
+            accounts: Accounts::temporary(),
+            store: Store::load(),
             ..Self::default()
         }
     }
@@ -129,7 +168,7 @@ impl Engine {
         for (port, entry) in published.iter() {
             let row = views
                 .entry(*port)
-                .or_insert_with(|| view(entry.app.clone(), false));
+                .or_insert_with(|| view(entry.app.clone(), !entry.listed));
             row.url = entry.tunnel.as_ref().map(|tunnel| tunnel.url.clone());
             row.published_at = entry.tunnel.as_ref().map(|_| entry.since);
             row.visibility = match entry.tunnel {
@@ -140,15 +179,29 @@ impl Engine {
         let mut views: Vec<AppView> = views.into_values().collect();
         for row in &mut views {
             row.host = self.accounts.host(row.port);
+            let way = match published.get(&row.port) {
+                Some(entry) => entry.way.clone(),
+                None => self.accounts.way(row.port),
+            };
+            row.provider = way.provider;
+            row.protocol = way.protocol;
         }
         views
     }
 
     /// Publishes the app that answers on a port and returns its address.
     pub async fn publish(&self, port: u16, who: Who) -> Result<String, String> {
-        let app = match self.app(port) {
+        self.publish_by(port, self.accounts.way(port), who).await
+    }
+
+    /// Publishes without remembering the way.
+    pub async fn publish_by(&self, port: u16, way: Way, who: Who) -> Result<String, String> {
+        self.check(&way)?;
+        let detected = self.app(port).filter(|_| way.protocol != Protocol::Udp);
+        let listed = detected.is_some();
+        let app = match detected {
             Some(app) => app,
-            None => detect::at_port(port)
+            None => detect::at_port(port, way.protocol)
                 .await
                 .ok_or_else(|| format!("No app answers on port {port}"))?,
         };
@@ -160,19 +213,21 @@ impl Engine {
             let entry = Published {
                 app: app.clone(),
                 tunnel: None,
-                _proxy: None,
+                _between: None,
+                way: way.clone(),
+                listed,
                 since: now(),
             };
             published.insert(port, entry);
         }
-        match self.open(&app).await {
-            Ok((tunnel, proxy)) => {
+        match self.open(&app, &way).await {
+            Ok((tunnel, between)) => {
                 let url = tunnel.url.clone();
                 // Someone may have closed it while it opened
                 match lock(&self.published).get_mut(&port) {
                     Some(entry) => {
                         entry.tunnel = Some(tunnel);
-                        entry._proxy = Some(proxy);
+                        entry._between = Some(between);
                         entry.since = now();
                     }
                     None => return Err("Cancelled".into()),
@@ -188,18 +243,180 @@ impl Engine {
         }
     }
 
-    async fn open(&self, app: &App) -> Result<(Tunnel, Proxy), String> {
+    async fn open(&self, app: &App, way: &Way) -> Result<(Tunnel, Between), String> {
         let port = app.address.port();
-        let counter = lock(&self.counters).entry(port).or_default().clone();
-        let proxy = Proxy::start(app.address, counter)
-            .await
-            .map_err(|error| error.to_string())?;
-        let service = format!("http://{}", proxy.address);
-        let tunnel = match self.accounts.route(port, &service).await? {
-            Some(route) => Tunnel::open_route(route).await?,
-            None => Tunnel::open(proxy.address).await?,
+        let counter = lock(&self.counters)
+            .entry((app.name.clone(), port))
+            .or_insert_with(|| Arc::new(Counter::new(&self.accounts.salt())))
+            .clone();
+        let between = match way.protocol {
+            Protocol::Http => Proxy::start(app.address, counter).await.map(Between::Http),
+            Protocol::Udp => Relay::udp(app.address, counter).await.map(Between::Other),
+            _ => Relay::tcp(app.address, counter).await.map(Between::Other),
         };
-        Ok((tunnel, proxy))
+        let between = between.map_err(|error| error.to_string())?;
+        let service = match &between {
+            Between::Http(proxy) => proxy.address,
+            Between::Other(relay) => relay.address,
+        };
+        let token = self.accounts.token(way.provider);
+        let address = way.address.as_deref();
+        let tunnel = match way.provider {
+            Provider::Cloudflare => {
+                match self
+                    .accounts
+                    .route(port, &format!("http://{service}"))
+                    .await?
+                {
+                    Some(route) => Tunnel::route(route).await?,
+                    None => Tunnel::quick(service).await?,
+                }
+            }
+            Provider::Ngrok => {
+                let token = token.ok_or(NO_NGROK)?;
+                Tunnel::ngrok(&token, way.protocol, address, service).await?
+            }
+            Provider::Pinggy => Tunnel::pinggy(way.protocol, token.as_deref(), service).await?,
+        };
+        Ok((tunnel, between))
+    }
+
+    /// What each provider asks for each protocol on this machine.
+    pub fn offers(&self) -> Vec<Offer> {
+        way::offers(self.tools())
+    }
+
+    pub fn providers(&self) -> Providers {
+        let tools = self.tools();
+        Providers {
+            ngrok: tools.ngrok_account,
+            pinggy: tools.pinggy_account,
+            pinggy_program: tools.pinggy,
+        }
+    }
+
+    /// The way to publish a port. Without a choice it is the one that the user saved, and without a provider the first that is
+    /// ready.
+    pub fn way(
+        &self,
+        port: u16,
+        protocol: Option<Protocol>,
+        provider: Option<Provider>,
+    ) -> Result<Way, String> {
+        let saved = self.accounts.way(port);
+        let protocol = protocol.unwrap_or(saved.protocol);
+        if protocol == saved.protocol && provider.is_none_or(|provider| provider == saved.provider)
+        {
+            return Ok(saved);
+        }
+        let ready = |offer: &Offer| {
+            offer.protocol == protocol && offer.plan != Plan::Unavailable && offer.missing.is_none()
+        };
+        let provider = match provider {
+            Some(provider) => provider,
+            None => {
+                let offers = self.offers();
+                offers
+                    .iter()
+                    .find(|offer| ready(offer))
+                    .ok_or(NOTHING_READY)?
+                    .provider
+            }
+        };
+        let way = Way {
+            provider,
+            protocol,
+            address: None,
+        };
+        self.check(&way)?;
+        Ok(way)
+    }
+
+    /// The name of what answers on a port.
+    pub async fn name(&self, port: u16, protocol: Protocol) -> Option<String> {
+        if protocol != Protocol::Udp {
+            if let Some(app) = self.app(port) {
+                return Some(app.name);
+            }
+        }
+        Some(detect::at_port(port, protocol).await?.name)
+    }
+
+    /// Connects ngrok or Pinggy.
+    pub async fn connect(&self, provider: Provider, token: &str) -> Result<(), String> {
+        let token = token.trim();
+        let valid = |letter: char| letter.is_ascii_alphanumeric() || "_-".contains(letter);
+        if token.is_empty() || !token.chars().all(valid) {
+            return Err("That is not a valid token".into());
+        }
+        if provider == Provider::Ngrok {
+            ngrok::check(token).await?;
+        }
+        self.accounts.set_token(provider, Some(token.into()))
+    }
+
+    /// Forgets the token. The tunnels that are open stay open.
+    pub fn disconnect(&self, provider: Provider) -> Result<(), String> {
+        self.accounts.set_token(provider, None)
+    }
+
+    /// Changes how an app goes out.
+    pub async fn set_way(&self, port: u16, way: Way) -> Result<(), String> {
+        self.check_closed(port)?;
+        let address = way.address.as_deref().map(|address| {
+            let address = address.trim();
+            let (_, host) = address.split_once("://").unwrap_or(("", address));
+            host.trim_end_matches('/').to_lowercase()
+        });
+        let address =
+            address.filter(|address| !address.is_empty() && way.provider == Provider::Ngrok);
+        let allowed = |letter: char| letter.is_ascii_alphanumeric() || ".-:".contains(letter);
+        if address
+            .as_deref()
+            .is_some_and(|address| !address.chars().all(allowed))
+        {
+            return Err("That is not an address of ngrok".into());
+        }
+        let way = Way { address, ..way };
+        if plan_of(&way) == Plan::Unavailable {
+            return Err(UNAVAILABLE.into());
+        }
+        if way.provider != Provider::Cloudflare {
+            // Its record would point to a tunnel that nobody opens
+            self.accounts.release(port).await?;
+        }
+        self.accounts.set_way(port, way)
+    }
+
+    fn check(&self, way: &Way) -> Result<(), String> {
+        let offers = self.offers();
+        let offer = offers
+            .iter()
+            .find(|offer| offer.provider == way.provider && offer.protocol == way.protocol)
+            .filter(|offer| offer.plan != Plan::Unavailable)
+            .ok_or(UNAVAILABLE)?;
+        // The providers explain better which program is missing
+        if offer.missing == Some(Missing::Account) {
+            return Err(NO_NGROK.into());
+        }
+        Ok(())
+    }
+
+    fn tools(&self) -> Tools {
+        let installed = |name| programs::find(name).is_some();
+        Tools {
+            cloudflared: installed("cloudflared"),
+            ssh: installed("ssh"),
+            pinggy: installed("pinggy"),
+            ngrok_account: self.accounts.token(Provider::Ngrok).is_some(),
+            pinggy_account: self.accounts.token(Provider::Pinggy).is_some(),
+        }
+    }
+
+    pub fn is_open(&self, port: u16) -> bool {
+        let published = lock(&self.published);
+        let tunnel = published.get(&port).and_then(|entry| entry.tunnel.as_ref());
+        tunnel.is_some_and(Tunnel::is_alive)
     }
 
     pub async fn unpublish(&self, port: u16, who: Who) {
@@ -217,10 +434,50 @@ impl Engine {
         lock(&self.history).events.iter().cloned().collect()
     }
 
-    /// What came through the tunnels of a port since LocalRun started.
-    pub fn traffic(&self, port: u16) -> Traffic {
-        let counter = lock(&self.counters).get(&port).cloned();
-        counter.map(|counter| counter.traffic()).unwrap_or_default()
+    /// What came through the tunnels of the app that uses a port.
+    pub fn traffic(&self, port: u16, period: Period) -> Traffic {
+        let published = lock(&self.published)
+            .get(&port)
+            .map(|entry| entry.app.name.clone());
+        let detected = || Some(self.app(port)?.name);
+        let last = || self.store.last_app(port);
+        let Some(name) = published.or_else(detected).or_else(last) else {
+            return Traffic::default();
+        };
+        self.save();
+        let traffic = self.store.read(period, Some((&name, port)), minute());
+        let counter = lock(&self.counters).get(&(name, port)).cloned();
+        Traffic {
+            recent: counter.map(|counter| counter.recent()).unwrap_or_default(),
+            ..traffic.unwrap_or_default()
+        }
+    }
+
+    /// What came through every tunnel.
+    pub fn summary(&self, period: Period) -> Summary {
+        self.save();
+        self.store.summary(period, minute()).unwrap_or_default()
+    }
+
+    /// Saves the traffic from time to time. It never ends.
+    pub async fn keep_history(&self) {
+        loop {
+            let _ = self.store.tidy(minute());
+            for _ in 0..TIDY_EVERY {
+                tokio::time::sleep(SAVE_EVERY).await;
+                self.save();
+            }
+        }
+    }
+
+    fn save(&self) {
+        let counters = lock(&self.counters).clone();
+        for ((app, port), counter) in counters {
+            let minutes = counter.take();
+            if !minutes.is_empty() {
+                let _ = self.store.add(&app, port, &minutes);
+            }
+        }
     }
 
     pub fn accounts(&self) -> Vec<AccountView> {
@@ -258,6 +515,7 @@ impl Engine {
     /// Gives an app an address in one of the domains of the user.
     pub async fn assign(&self, port: u16, name: &str, domain: &str) -> Result<String, String> {
         self.check_closed(port)?;
+        self.accounts.set_way(port, Way::default())?;
         self.accounts.assign(port, name, domain).await
     }
 
@@ -311,7 +569,16 @@ impl Engine {
         for port in ports {
             self.unpublish(port, Who::User).await;
         }
+        self.save();
     }
+}
+
+fn minute() -> u64 {
+    now() / 60_000
+}
+
+fn plan_of(way: &Way) -> Plan {
+    way::plan(way.provider, way.protocol, Tools::default())
 }
 
 fn view(app: App, running: bool) -> AppView {
@@ -322,6 +589,8 @@ fn view(app: App, running: bool) -> AppView {
         visibility: Visibility::Private,
         url: None,
         host: None,
+        provider: Provider::default(),
+        protocol: Protocol::default(),
         published_at: None,
     }
 }
@@ -338,6 +607,46 @@ mod tests {
             Err("No app answers on port 9".into())
         );
         assert!(engine.events().is_empty());
+    }
+
+    #[tokio::test]
+    async fn checks_the_way_before_publishing() {
+        let engine = Engine::default();
+        let way = |provider, protocol| Way {
+            provider,
+            protocol,
+            address: None,
+        };
+        let udp = way(Provider::Cloudflare, Protocol::Udp);
+        assert_eq!(
+            engine.set_way(9, udp.clone()).await,
+            Err(UNAVAILABLE.into())
+        );
+        assert_eq!(
+            engine.publish_by(9, udp, Who::User).await,
+            Err(UNAVAILABLE.into())
+        );
+        let ngrok = way(Provider::Ngrok, Protocol::Tcp);
+        assert_eq!(
+            engine.publish_by(9, ngrok, Who::User).await,
+            Err(NO_NGROK.into())
+        );
+    }
+
+    #[tokio::test]
+    async fn remembers_the_address_of_ngrok() {
+        let engine = Engine::default();
+        let mut way = Way {
+            provider: Provider::Ngrok,
+            protocol: Protocol::Http,
+            address: Some(" https://Shop.ngrok.app/ ".into()),
+        };
+        engine.set_way(9, way.clone()).await.unwrap();
+        assert_eq!(engine.accounts.host(9).as_deref(), Some("shop.ngrok.app"));
+        way.address = Some("not an address".into());
+        assert!(engine.set_way(9, way).await.is_err());
+        engine.set_way(9, Way::default()).await.unwrap();
+        assert_eq!(engine.accounts.host(9), None);
     }
 
     #[test]

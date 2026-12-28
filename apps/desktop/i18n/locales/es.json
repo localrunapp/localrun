@@ -3,7 +3,8 @@
     "apps": "Apps",
     "activity": "Actividad",
     "settings": "Ajustes",
-    "providers": "Proveedores"
+    "providers": "Proveedores",
+    "traffic": "Tráfico"
   },
   "apps": {
     "search": "Buscar",
@@ -92,11 +93,9 @@
     "time": "Tiempo medio",
     "sent": "Datos enviados",
     "errors": "Errores",
-    "lastHour": "Sin peticiones en la última hora | {count} petición en la última hora | {count} peticiones en la última hora",
     "requestCount": "sin peticiones | {count} petición | {count} peticiones",
-    "minutesAgo": "hace {count} minuto | hace {count} minutos",
     "now": "ahora",
-    "highest": "Máximo: {count} en un minuto",
+    "highest": "Máximo: {count}",
     "paths": "Rutas",
     "countries": "Países",
     "devices": "Dispositivos",
@@ -109,33 +108,50 @@
     "method": "Método",
     "path": "Ruta",
     "status": "Respuesta",
-    "empty": "Aún no hay tráfico",
+    "empty": {
+      "hour": "Sin tráfico en la última hora",
+      "day": "Sin tráfico en las últimas 24 horas",
+      "week": "Sin tráfico en los últimos 7 días",
+      "month": "Sin tráfico en los últimos 30 días"
+    },
     "emptyLive": "Abre la dirección pública y aquí verás las visitas.",
     "emptyPrivate": "Publica la app para ver quién la visita. LocalRun cuenta lo que llega por el túnel, no lo que abres en este equipo.",
     "unknown": "Desconocido",
-    "since": "Se cuenta desde que abriste LocalRun."
+    "connections": "Conexiones",
+    "received": "Datos recibidos",
+    "period": "Período",
+    "app": "App",
+    "today": "hoy",
+    "connectionCount": "sin conexiones | {count} conexión | {count} conexiones",
+    "kept": "LocalRun guarda los últimos 30 días en este equipo."
   },
   "providers": {
-    "empty": "Usa tu propio dominio",
-    "emptyText": "Conecta tu cuenta de Cloudflare y dale a cada app una dirección que no cambia, como tienda.tu-dominio.com.",
-    "quick": "Sin cuenta",
-    "ready": "Direcciones aleatorias, listas para usar.",
+    "emptyText": "Conecta tu cuenta y dale a cada app una dirección que no cambia, como tienda.tu-dominio.com.",
+    "ready": "Direcciones aleatorias sin cuenta, listas para usar.",
     "missing": "Falta cloudflared. Instálalo para publicar apps:",
     "remove": "Desconectar",
     "cancel": "Cancelar",
     "removeTitle": "¿Desconectar {name}?",
     "removeText": "LocalRun olvida el token y borra de Cloudflare las direcciones que creó.",
-    "left": "Borra tú estas direcciones en Cloudflare"
+    "left": "Borra tú estas direcciones en Cloudflare",
+    "ngrok": "Conecta tu cuenta gratis para publicar HTTP y TCP con ngrok.",
+    "pinggy": "Listo sin cuenta: HTTP, TCP, TLS y UDP durante 60 minutos. Con Pinggy Pro no se cierra.",
+    "connected": "Cuenta conectada.",
+    "removeName": "Desconectar {name}",
+    "offers": "Qué puede publicar cada uno",
+    "checked": "Planes revisados en diciembre de 2026. Cada proveedor puede cambiarlos."
   },
   "connect": {
-    "action": "Conectar cuenta",
-    "title": "Conectar Cloudflare",
+    "title": "Conectar {name}",
     "text": "Para apps con una dirección en tus propios dominios.",
     "create": "Crea un token con estos permisos:",
     "openPage": "Crearlo en Cloudflare",
     "token": "Token",
     "stored": "Se guarda en este equipo, en un archivo que solo tu usuario puede leer.",
-    "submit": "Conectar"
+    "submit": "Conectar",
+    "find": "Ver mi token en {name}",
+    "ngrok": "Copia el authtoken de tu cuenta.",
+    "pinggy": "Copia el token de tu plan Pinggy Pro."
   },
   "mcp": {
     "enable": "Permitir que agentes de IA usen LocalRun",
@@ -150,7 +166,9 @@
     "list_apps": "Ver las apps y sus direcciones",
     "app_traffic": "Ver el tráfico de una app",
     "unpublish_app": "Cerrar una dirección pública",
-    "publish_app": "Publicar una app en internet"
+    "publish_app": "Publicar una app en internet",
+    "all_traffic": "Ver el tráfico de todas las apps",
+    "publish_options": "Ver qué protocolos y planes hay"
   },
   "approval": {
     "title": "Un agente quiere publicar {app}",
@@ -160,7 +178,7 @@
   },
   "error": {
     "missing": "Falta cloudflared. En un Mac: brew install cloudflared",
-    "slow": "Cloudflare tardó demasiado en responder. Inténtalo de nuevo.",
+    "slow": "{provider} tardó demasiado en responder. Inténtalo de nuevo.",
     "offline": "No hay conexión con Cloudflare.",
     "noApp": "Ninguna app responde en el puerto {port}.",
     "portBusy": "Otro programa usa el puerto {port}.",
@@ -171,6 +189,59 @@
     "taken": "{host} ya está en uso en Cloudflare. Elige otro nombre.",
     "repeated": "{host} ya es la dirección del puerto {port}.",
     "inUse": "{host} está pública. Cierra su túnel primero.",
-    "badName": "Usa solo letras, números y guiones."
+    "badName": "Usa solo letras, números y guiones.",
+    "missingPinggy": "Falta el programa de Pinggy. Con Node: npm install -g pinggy",
+    "noNgrok": "Conecta primero tu cuenta de ngrok, en Proveedores.",
+    "notOffered": "Ese proveedor no ofrece ese protocolo.",
+    "invalidToken": "Eso no es un token válido.",
+    "ngrokAddress": "Eso no es una dirección de ngrok.",
+    "ngrokToken": "ngrok no acepta ese token.",
+    "ngrokCard": "ngrok pide registrar una tarjeta en tu cuenta para usar TCP.",
+    "ngrokSessions": "Tu plan de ngrok no permite más conexiones a la vez.",
+    "ngrokLimit": "Llegaste al límite mensual de tu plan de ngrok."
+  },
+  "period": {
+    "hour": "Hora",
+    "day": "Día",
+    "week": "Semana",
+    "month": "Mes"
+  },
+  "plan": {
+    "free": "gratis",
+    "hour": "gratis, 60 minutos",
+    "account": "gratis con cuenta",
+    "card": "gratis, pide tarjeta",
+    "paid": "plan de pago",
+    "unavailable": "no disponible"
+  },
+  "protocol": {
+    "http": "páginas y APIs",
+    "tcp": "SSH, bases de datos",
+    "tls": "con tu certificado",
+    "udp": "juegos, voz"
+  },
+  "way": {
+    "protocol": "Protocolo",
+    "provider": "Proveedor",
+    "address": "Dirección reservada (opcional)",
+    "addressPlaceholder": "tienda.ngrok.app"
+  },
+  "notice": {
+    "cloudflare": {
+      "http": "Gratis.",
+      "tcp": "Cada visitante tendría que instalar cloudflared. Las direcciones TCP abiertas de Cloudflare (Spectrum) son de pago y LocalRun no las usa.",
+      "tls": "Cloudflare siempre abre el cifrado en sus servidores, así que tu app no puede usar su propio certificado.",
+      "udp": "Cloudflare solo publica UDP con Spectrum, en su plan Enterprise. LocalRun no lo usa."
+    },
+    "ngrok": {
+      "http": "Gratis con cuenta: 1 GB y 20.000 peticiones al mes. Los visitantes ven un aviso de ngrok antes de tu página; se quita con un plan de pago, desde US$10 al mes.",
+      "tcp": "ngrok pide registrar una tarjeta aunque uses el plan gratis. Una dirección que no cambie necesita un plan de pago, desde US$10 al mes.",
+      "tls": "Necesitas un plan de pago de ngrok.",
+      "udp": "ngrok no ofrece UDP."
+    },
+    "pinggy": "Gratis y sin cuenta, pero se cierra a los 60 minutos y la dirección muestra tu IP pública. Con Pinggy Pro, que es de pago, no se cierra.",
+    "pinggyPro": "Usa tu plan de pago Pinggy Pro. No se cierra a los 60 minutos.",
+    "pinggyProgram": "Para UDP falta el programa de Pinggy, que usa Node:",
+    "connect": "Conecta tu cuenta de {name}"
   }
 }

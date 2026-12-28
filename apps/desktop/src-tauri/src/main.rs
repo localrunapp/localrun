@@ -5,7 +5,10 @@ mod agents;
 use std::sync::Arc;
 
 use agents::Agents;
-use localrun_core::{AccountView, AppView, Cloudflared, Engine, Event, Traffic, Usage, Who};
+use localrun_core::{
+    AccountView, AppView, Cloudflared, Engine, Event, Offer, Period, Provider, Providers, Summary,
+    Traffic, Usage, Way, Who,
+};
 use localrun_mcp::Approvals;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -24,9 +27,12 @@ async fn apps(engine: State<'_, Arc<Engine>>) -> Answer<Vec<AppView>> {
     Ok(engine.apps().await)
 }
 
-/// Publishes the app and copies its address. Answers whether it was copied.
+/// Publishes the app and copies its address. Answers whether it was copied. The way is remembered.
 #[tauri::command]
-async fn publish(engine: State<'_, Arc<Engine>>, port: u16) -> Answer<bool> {
+async fn publish(engine: State<'_, Arc<Engine>>, port: u16, way: Option<Way>) -> Answer<bool> {
+    if let Some(way) = way {
+        engine.set_way(port, way).await?;
+    }
     let url = engine.publish(port, Who::User).await?;
     Ok(copy(&url).is_ok())
 }
@@ -48,8 +54,42 @@ fn usage(engine: State<'_, Arc<Engine>>, port: u16) -> Option<Usage> {
 }
 
 #[tauri::command]
-fn traffic(engine: State<'_, Arc<Engine>>, port: u16) -> Traffic {
-    engine.traffic(port)
+async fn traffic(engine: State<'_, Arc<Engine>>, port: u16, period: Period) -> Answer<Traffic> {
+    Ok(engine.traffic(port, period))
+}
+
+#[tauri::command]
+async fn summary(engine: State<'_, Arc<Engine>>, period: Period) -> Answer<Summary> {
+    Ok(engine.summary(period))
+}
+
+#[tauri::command]
+fn offers(engine: State<'_, Arc<Engine>>) -> Vec<Offer> {
+    engine.offers()
+}
+
+#[tauri::command]
+fn providers(engine: State<'_, Arc<Engine>>) -> Providers {
+    engine.providers()
+}
+
+#[tauri::command]
+async fn connect_provider(
+    engine: State<'_, Arc<Engine>>,
+    provider: Provider,
+    token: String,
+) -> Answer<()> {
+    engine.connect(provider, &token).await
+}
+
+#[tauri::command]
+fn disconnect_provider(engine: State<'_, Arc<Engine>>, provider: Provider) -> Answer<()> {
+    engine.disconnect(provider)
+}
+
+#[tauri::command]
+async fn set_way(engine: State<'_, Arc<Engine>>, port: u16, way: Way) -> Answer<()> {
+    engine.set_way(port, way).await
 }
 
 #[tauri::command]
@@ -175,6 +215,8 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         })
         .build(app)?;
     let engine = Arc::new(Engine::load());
+    let history = engine.clone();
+    tauri::async_runtime::spawn(async move { history.keep_history().await });
     let handle = app.handle().clone();
     let approvals = Arc::new(Approvals::new(move || {
         let shown = handle.clone();
@@ -209,6 +251,12 @@ fn main() {
             events,
             usage,
             traffic,
+            summary,
+            offers,
+            providers,
+            connect_provider,
+            disconnect_provider,
+            set_way,
             accounts,
             add_account,
             remove_account,

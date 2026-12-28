@@ -9,6 +9,7 @@ const { failures, publish, unpublish } = useApps()
 
 const live = computed(() => app.visibility === 'internet')
 const opening = computed(() => app.visibility === 'opening')
+const web = computed(() => app.protocol === 'http')
 const failure = computed(() => failures.value[app.port])
 const address = computed(() => app.url?.replace('https://', '') ?? '')
 
@@ -49,15 +50,16 @@ const actionClass = 'text-on-internet hover:bg-on-internet/10 active:bg-on-inter
       <template v-if="live">
         <div class="wire w-8 shrink-0" data-live="true" aria-hidden="true" />
         <button
-          type="button"
+          v-if="web" type="button"
           class="min-w-0 flex-1 pl-4 text-left font-mono text-sm font-medium underline-offset-4 [overflow-wrap:anywhere] hover:underline focus-visible:outline-2 focus-visible:outline-on-internet"
           :aria-label="t('app.open', { address })"
           @click="invoke('open_url', { url: app.url })"
         >
           {{ address }}
         </button>
+        <p v-else class="min-w-0 flex-1 pl-4 font-mono text-sm font-medium [overflow-wrap:anywhere]" data-selectable>{{ address }}</p>
         <CopyButton :text="app.url!" :label="t('app.copy')" size="lg" class="ml-2" :class="actionClass" />
-        <UPopover>
+        <UPopover v-if="web">
           <UButton color="neutral" variant="ghost" size="lg" icon="i-lucide-qr-code" :aria-label="t('app.qr')" :class="actionClass" />
           <template #content>
             <QrCode :text="app.url!" :label="t('app.qrLabel', { address })" class="m-3" />
@@ -71,7 +73,7 @@ const actionClass = 'text-on-internet hover:bg-on-internet/10 active:bg-on-inter
       <p v-else-if="failure" class="line-clamp-3 pl-6 text-sm [overflow-wrap:anywhere]">
         <strong>{{ t('app.failed') }}</strong> {{ errorText(failure) }}
       </p>
-      <p v-else class="pl-6 text-internet-soft [overflow-wrap:anywhere]">{{ app.host ? t('app.privateHost', { host: app.host }) : t('app.private') }}</p>
+      <p v-else class="pl-6 text-internet-soft [overflow-wrap:anywhere]">{{ app.host ? t('app.privateHost', { host: app.host }) : t('app.private') }}<span v-if="app.provider !== 'cloudflare'"> · {{ app.protocol.toUpperCase() }}, {{ PROVIDERS[app.provider] }}</span></p>
     </div>
   </li>
 </template>

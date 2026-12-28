@@ -5,6 +5,12 @@ const { apps, publish, failures } = useApps()
 
 const open = ref(false)
 const port = ref('')
+const way = ref<Way>({ provider: 'cloudflare', protocol: 'http', address: null })
+const { offerOf } = useWays()
+const ready = computed(() => {
+  const offer = offerOf(way.value.provider, way.value.protocol)
+  return offer?.plan !== 'unavailable' && !offer?.missing
+})
 const busy = ref(false)
 const error = ref('')
 
@@ -20,7 +26,7 @@ async function submit() {
   }
   error.value = ''
   busy.value = true
-  const done = await publish(number)
+  const done = await publish(number, way.value)
   busy.value = false
   if (done) {
     open.value = false
@@ -38,9 +44,13 @@ async function submit() {
     <template #body>
       <form @submit.prevent="submit">
         <UFormField :label="t('port.label')" :error="error || undefined">
-          <UInput v-model="port" autofocus inputmode="numeric" maxlength="5" placeholder="3000" size="lg" class="w-40 font-mono" />
+          <UInput v-model="port" autofocus inputmode="numeric" maxlength="5" placeholder="3000" class="w-24 font-mono" />
         </UFormField>
-        <UButton type="submit" class="mt-4" :loading="busy" :label="busy ? t('app.opening') : t('details.publish')" />
+        <div class="mt-4 flex flex-wrap items-end gap-3">
+          <WayFields v-model="way" />
+        </div>
+        <WayNotice :way="way" class="mt-4" />
+        <UButton type="submit" class="mt-5" :loading="busy" :disabled="!ready" :label="busy ? t('app.opening') : t('details.publish')" />
       </form>
     </template>
   </UModal>

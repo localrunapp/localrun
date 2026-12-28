@@ -24,7 +24,7 @@ quién puede entrar.
 
 | Sistema | Cómo se instala | Qué se ve |
 |---|---|---|
-| Mac | App `.dmg` | Ventana completa con barra lateral (apps, actividad, proveedores, MCP y ajustes); la barra de menú es solo el acceso rápido |
+| Mac | App `.dmg` | Ventana completa con barra lateral (apps, tráfico, actividad, proveedores, MCP y ajustes); la barra de menú es solo el acceso rápido |
 | Servidor Linux | Una línea en la terminal, o desde la app por SSH | Se administra desde la app o el panel web |
 | Linux de escritorio | La misma app | Bandeja del sistema y panel |
 | Windows | Instalador | Bandeja del sistema y panel |
@@ -56,11 +56,24 @@ El panel hace lo mismo que la terminal: apps agrupadas por máquina, cada una co
   proxy propio (contraseña y métricas). Si LocalRun muere, `cloudflared` se cierra con él. La dirección se entrega cuando ya existe
   en internet, no antes: abrirla muy pronto hace que el equipo recuerde que no existe.
 - **Tráfico:** el proxy está entre `cloudflared` y la app, y cuenta peticiones, visitantes, errores, tiempos, rutas, países y
-  dispositivos. Queda en memoria, por puerto y desde que se abrió LocalRun. No guarda los parámetros de las direcciones, que suelen
-  traer secretos.
+  dispositivos. Queda 30 días en un archivo SQLite de este equipo (`traffic.db`), por app y puerto: por minuto el último día y por
+  hora los anteriores. No guarda los parámetros de las direcciones, que suelen traer secretos, ni las IP: solo una huella que sirve
+  para contar visitantes. La página Tráfico suma todas las apps.
 - **Proveedores:** una o más cuentas de Cloudflare, cada una con un token. Una app puede tener una dirección fija en un dominio
   de esas cuentas. LocalRun nunca reemplaza un registro DNS que no creó, y al soltar una dirección borra solo su registro y su
   túnel. Los tokens quedan en un archivo que solo el usuario puede leer.
+- **Protocolos:** cada puerto sale por HTTP, TCP, TLS o UDP, y con Cloudflare, ngrok o Pinggy. Fuera de HTTP se cuentan conexiones y
+  datos. Antes de publicar, LocalRun dice qué pide el proveedor:
+
+  | | Cloudflare | ngrok | Pinggy |
+  |---|---|---|---|
+  | HTTP | Gratis | Gratis con cuenta | Gratis, 60 minutos |
+  | TCP | No: el visitante necesita `cloudflared` | Gratis, pero pide tarjeta | Gratis, 60 minutos |
+  | TLS | No | Plan de pago | Gratis, 60 minutos |
+  | UDP | No: solo Spectrum, en Enterprise | No | Gratis, 60 minutos, con su programa |
+
+  Planes revisados el 2026-12-28; la tabla del código está en `way.rs`. La dirección gratuita de Pinggy muestra la IP pública de la
+  persona. ngrok va dentro de LocalRun con su librería oficial; Pinggy usa el `ssh` del sistema.
 - **Mi red:** el nodo anuncia `nombre.local` y reenvía a la app. Va sin HTTPS. Usa el puerto 80 si está libre; si no, otro.
 - **Unión:** los nodos se descubren en la red y se unen con un código de un solo uso que vence. Una máquina de otra ubicación se
   agrega con su dirección de Tailscale o con la [cuenta Pro](2026-12-28-cuenta-pro-design.md); no construimos una VPN.
@@ -69,7 +82,7 @@ El panel hace lo mismo que la terminal: apps agrupadas por máquina, cada una co
 ## MCP
 
 Hoy lo sirve la app, por HTTP en `127.0.0.1:47474`, con token y apagado de fábrica. Tiene `list_apps`, `app_traffic`,
-`unpublish_app` y `publish_app`; esta última espera la aprobación en LocalRun. La tabla describe el objetivo.
+`all_traffic`, `publish_options`, `unpublish_app` y `publish_app`; esta última espera la aprobación en LocalRun. La tabla describe el objetivo.
 
 El agente se conecta a un solo nodo y alcanza las máquinas que ese nodo administra. Transporte: stdio con `localrun mcp`, y HTTP con
 token, siempre dentro de la misma máquina.

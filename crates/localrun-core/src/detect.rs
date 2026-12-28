@@ -11,6 +11,7 @@ use tokio::task::{spawn_blocking, JoinSet};
 use tokio::time::timeout;
 
 use crate::docker;
+use crate::way::Protocol;
 
 /// Systems give ports from here on to programs that did not ask for a specific one.
 const FIRST_DYNAMIC_PORT: u16 = 49152;
@@ -120,24 +121,41 @@ impl Detector {
 }
 
 /// An app that the scan does not list, because of where it runs or what it speaks.
-pub async fn at_port(port: u16) -> Option<App> {
+pub async fn at_port(port: u16, protocol: Protocol) -> Option<App> {
+    let app = |address| App {
+        name: format!("localhost:{port}"),
+        runs_on: String::new(),
+        source: Source::Process,
+        pid: None,
+        folder: None,
+        address,
+    };
+    if protocol == Protocol::Udp {
+        let addresses = spawn_blocking(move || udp_addresses(port)).await.ok()?;
+        return (!addresses.is_empty()).then(|| app(SocketAddr::new(reachable(&addresses), port)));
+    }
     for ip in [Ipv4Addr::LOCALHOST.into(), Ipv6Addr::LOCALHOST.into()] {
         let address = SocketAddr::new(ip, port);
         if matches!(
             timeout(PROBE_TIMEOUT, TcpStream::connect(address)).await,
             Ok(Ok(_))
         ) {
-            return Some(App {
-                name: format!("localhost:{port}"),
-                runs_on: String::new(),
-                source: Source::Process,
-                pid: None,
-                folder: None,
-                address,
-            });
+            return Some(app(address));
         }
     }
     None
+}
+
+/// UDP does not answer to a knock, so this asks the system.
+fn udp_addresses(port: u16) -> Vec<IpAddr> {
+    listeners::get_all()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|listener| {
+            listener.protocol == listeners::Protocol::UDP && listener.socket.port() == port
+        })
+        .map(|listener| listener.socket.ip())
+        .collect()
 }
 
 /// Processes with a port open that were started from a folder of the user.

@@ -1,3 +1,4 @@
+use std::fs::File;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
@@ -13,12 +14,17 @@ pub fn write_private(path: &Path, text: &[u8]) -> io::Result<()> {
     }
     let draft = path.with_extension("tmp");
     let _ = std::fs::remove_file(&draft);
+    let mut file = create_private(&draft)?;
+    file.write_all(text)?;
+    file.sync_all()?;
+    std::fs::rename(draft, path)
+}
+
+/// Creates an empty file that only the user can read. It fails when it exists.
+pub fn create_private(path: &Path) -> io::Result<File> {
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]
     std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-    let mut file = options.open(&draft)?;
-    file.write_all(text)?;
-    file.sync_all()?;
-    std::fs::rename(draft, path)
+    options.open(path)
 }

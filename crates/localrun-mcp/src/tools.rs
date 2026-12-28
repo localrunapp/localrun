@@ -1,12 +1,13 @@
 use std::sync::Arc;
 
-use localrun_core::{AppView, Engine, Visibility, Who};
+use localrun_core::{AppView, Engine, Period, Protocol, Provider, Visibility, Who};
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::{Implementation, ServerCapabilities, ServerConfig};
 use rmcp::{schemars, tool, tool_handler, tool_router, ServerHandler};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
+use crate::approvals::Approval;
 use crate::Approvals;
 
 const INSTRUCTIONS: &str = "LocalRun publishes the apps running on this machine at public addresses. \
@@ -25,6 +26,34 @@ struct Target {
     port: u16,
 }
 
+#[derive(Deserialize, schemars::JsonSchema)]
+struct TrafficTarget {
+    /// Port of the app on this machine
+    port: u16,
+    /// `hour`, `day` (the default), `week` or `month`
+    #[schemars(with = "Option<String>")]
+    period: Option<Period>,
+}
+
+#[derive(Deserialize, schemars::JsonSchema)]
+struct TrafficPeriod {
+    /// `hour`, `day` (the default), `week` or `month`
+    #[schemars(with = "Option<String>")]
+    period: Option<Period>,
+}
+
+#[derive(Deserialize, schemars::JsonSchema)]
+struct Publication {
+    /// Port of the app on this machine
+    port: u16,
+    /// `http`, `tcp`, `tls` or `udp`. By default, what the user chose for the app, or `http`
+    #[schemars(with = "Option<String>")]
+    protocol: Option<Protocol>,
+    /// `cloudflare`, `ngrok` or `pinggy`. By default, one that is ready for the protocol
+    #[schemars(with = "Option<String>")]
+    provider: Option<Provider>,
+}
+
 #[tool_router]
 impl Tools {
     #[tool(
@@ -37,18 +66,39 @@ impl Tools {
     }
 
     #[tool(
-        description = "Shows the traffic that a published app received since LocalRun started: requests, visitors, errors, response time, paths, countries and the latest requests",
+        description = "Shows the traffic that a published app received in the last hour, day, week or month: requests, visitors, errors, response time, paths, countries and the latest requests",
         annotations(read_only_hint = true)
     )]
     async fn app_traffic(
         &self,
-        Parameters(Target { port }): Parameters<Target>,
+        Parameters(TrafficTarget { port, period }): Parameters<TrafficTarget>,
     ) -> Result<String, String> {
-        serde_json::to_string(&self.engine.traffic(port)).map_err(|error| error.to_string())
+        let traffic = self.engine.traffic(port, period.unwrap_or_default());
+        serde_json::to_string(&traffic).map_err(|error| error.to_string())
     }
 
     #[tool(
-        description = "Publishes an app on the internet and returns its public address. The user has to approve it in LocalRun, so it can take up to two minutes",
+        description = "Shows the traffic of every published app together in the last hour, day, week or month, and how much each one received",
+        annotations(read_only_hint = true)
+    )]
+    async fn all_traffic(
+        &self,
+        Parameters(TrafficPeriod { period }): Parameters<TrafficPeriod>,
+    ) -> Result<String, String> {
+        let summary = self.engine.summary(period.unwrap_or_default());
+        serde_json::to_string(&summary).map_err(|error| error.to_string())
+    }
+
+    #[tool(
+        description = "Lists which providers can publish each protocol, with the plan that they ask for (free, hour: free but it closes after an hour, account: a free account, card: a free account with a payment card, paid, unavailable) and what is missing on this machine. Tell the user when a paid plan is needed",
+        annotations(read_only_hint = true)
+    )]
+    async fn publish_options(&self) -> String {
+        json!({ "options": self.engine.offers() }).to_string()
+    }
+
+    #[tool(
+        description = "Publishes an app on the internet, over HTTP or another protocol, and returns its public address. The user has to approve it in LocalRun, so it can take up to two minutes",
         annotations(
             read_only_hint = false,
             destructive_hint = false,
@@ -57,18 +107,34 @@ impl Tools {
     )]
     async fn publish_app(
         &self,
-        Parameters(Target { port }): Parameters<Target>,
+        Parameters(Publication {
+            port,
+            protocol,
+            provider,
+        }): Parameters<Publication>,
     ) -> Result<String, String> {
-        let app = self.find(port).await?;
-        if let Some(url) = app.url {
+        let listed = self.find(port).await.ok();
+        if let Some(url) = listed.as_ref().and_then(|app| app.url.as_ref()) {
             return Ok(json!({ "url": url }).to_string());
         }
-        if !self.approvals.ask(app.app.name, port, app.host).await {
+        let way = self.engine.way(port, protocol, provider)?;
+        let name = self.engine.name(port, way.protocol).await;
+        let approval = Approval {
+            id: 0,
+            app: name.ok_or_else(|| no_app(port))?,
+            port,
+            host: listed
+                .filter(|app| app.provider == way.provider && app.protocol == way.protocol)
+                .and_then(|app| app.host),
+            provider: way.provider,
+            protocol: way.protocol,
+        };
+        if !self.approvals.ask(approval).await {
             return Err(
                 "The user did not approve it. Do not ask again unless they tell you to".into(),
             );
         }
-        let url = self.engine.publish(port, Who::Agent).await?;
+        let url = self.engine.publish_by(port, way, Who::Agent).await?;
         Ok(json!({ "url": url }).to_string())
     }
 
@@ -95,7 +161,7 @@ impl Tools {
         let apps = self.engine.apps().await;
         apps.into_iter()
             .find(|app| app.port == port)
-            .ok_or_else(|| format!("No app answers on port {port}"))
+            .ok_or_else(|| no_app(port))
     }
 }
 
@@ -108,6 +174,10 @@ impl ServerHandler for Tools {
     }
 }
 
+fn no_app(port: u16) -> String {
+    format!("No app answers on port {port}")
+}
+
 fn describe(view: &AppView) -> Value {
     json!({
         "name": view.app.name,
@@ -118,5 +188,7 @@ fn describe(view: &AppView) -> Value {
         "visibility": view.visibility,
         "url": view.url,
         "fixed_address": view.host,
+        "protocol": view.protocol,
+        "provider": view.provider,
     })
 }

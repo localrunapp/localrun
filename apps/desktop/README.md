@@ -4,7 +4,15 @@ The app: lists what runs on this machine and publishes it with a switch. Closing
 tunnels open. Built with Tauri; the work happens in
 [`localrun-core`](../../crates/localrun-core), which the [`localrun`](../../crates/localrun-cli) command also uses.
 
-Prototype. It needs `cloudflared` installed (`brew install cloudflared`), and quitting the app closes the tunnels.
+Prototype. Quitting the app closes the tunnels. What each provider needs:
+
+| Provider | Protocols | Needs |
+|---|---|---|
+| Cloudflare | HTTP | `cloudflared` (`brew install cloudflared`) |
+| ngrok | HTTP, TCP (asks for a card), TLS (paid) | An account |
+| Pinggy | HTTP, TCP, TLS, UDP; 60 minutes for free | `ssh`, and `npm install -g pinggy` for UDP |
+
+The traffic of the last 30 days stays in `traffic.db`, in the data folder of LocalRun.
 
 ```bash
 pnpm install

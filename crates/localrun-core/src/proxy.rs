@@ -142,14 +142,17 @@ where
     .boxed()
 }
 
-/// Cloudflare adds the address and the country of the visitor.
+/// Every provider adds the address of the visitor, and Cloudflare also the country.
 fn visitor(headers: &HeaderMap) -> Visitor {
     let text = |name: &str| {
         let value = headers.get(name)?.to_str().ok()?;
         Some(value.to_string())
     };
     Visitor {
-        ip: text("cf-connecting-ip"),
+        ip: text("cf-connecting-ip").or_else(|| {
+            let addresses = text("x-forwarded-for")?;
+            Some(addresses.split(',').next()?.trim().to_string())
+        }),
         // XX is an unknown country and T1 is Tor
         country: text("cf-ipcountry").filter(|country| country != "XX" && country != "T1"),
         agent: text(USER_AGENT.as_str()).unwrap_or_default(),
@@ -159,6 +162,7 @@ fn visitor(headers: &HeaderMap) -> Visitor {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::traffic::{Kind, Minute};
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
     /// An app that answers always the same and returns what it was asked.
@@ -208,13 +212,16 @@ mod tests {
             "{asked}"
         );
         assert!(asked.starts_with("GET /cart?token=1 "));
-        let traffic = counter.traffic();
+        let taken = counter.take();
+        let sum =
+            |value: fn(&Minute) -> u64| taken.iter().map(|(_, minute)| value(minute)).sum::<u64>();
         assert_eq!(
-            (traffic.requests, traffic.visitors, traffic.bytes_sent),
-            (1, 1, 2)
+            (sum(|minute| minute.requests), sum(|minute| minute.sent)),
+            (1, 2)
         );
-        assert_eq!(traffic.recent[0].path, "/cart");
-        assert_eq!(traffic.countries[0].name, "CL");
+        assert_eq!(counter.recent()[0].path, "/cart");
+        let mut names = taken.iter().flat_map(|(_, minute)| minute.counts.keys());
+        assert!(names.any(|name| *name == (Kind::Country, "CL".into())));
     }
 
     #[tokio::test]
@@ -242,6 +249,19 @@ mod tests {
             .unwrap();
         let (_, answer) = ask(&proxy, "GET / HTTP/1.1\r\nHost: a\r\n\r\n").await;
         assert!(answer.starts_with("HTTP/1.1 502"), "{answer}");
-        assert_eq!(counter.traffic().errors, 1);
+        let errors: u64 = counter.take().iter().map(|(_, minute)| minute.errors).sum();
+        assert_eq!(errors, 1);
+    }
+
+    #[test]
+    fn knows_the_visitor_of_any_provider() {
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            "x-forwarded-for",
+            HeaderValue::from_static("2.2.2.2, 10.0.0.1"),
+        );
+        assert_eq!(visitor(&headers).ip.as_deref(), Some("2.2.2.2"));
+        headers.insert("cf-connecting-ip", HeaderValue::from_static("1.1.1.1"));
+        assert_eq!(visitor(&headers).ip.as_deref(), Some("1.1.1.1"));
     }
 }

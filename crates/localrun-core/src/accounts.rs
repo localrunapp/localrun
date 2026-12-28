@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::cloudflare::{Cloudflare, API};
 use crate::files::{data_file, write_private};
+use crate::way::{Provider, Way};
 use crate::{lock, now};
 
 /// Where Cloudflare sends what it receives for a tunnel.
@@ -27,6 +28,14 @@ struct Settings {
     accounts: Vec<Account>,
     /// The fixed address of each port.
     addresses: BTreeMap<u16, Address>,
+    /// How each port goes out, when it is not with Cloudflare and HTTP.
+    #[serde(default)]
+    ways: BTreeMap<u16, Way>,
+    #[serde(default)]
+    tokens: BTreeMap<Provider, String>,
+    /// Disguises the visitors in the statistics.
+    #[serde(default)]
+    salt: String,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -77,8 +86,22 @@ impl Default for Accounts {
 
 impl Accounts {
     pub fn load() -> Self {
-        let path = data_file("accounts.json");
-        Self::at(API, path)
+        let accounts = Self::at(API, data_file("accounts.json"));
+        // Keeps what it just made up
+        let _ = accounts.change(|_| {});
+        accounts
+    }
+
+    /// Does not change what the app saved.
+    pub fn temporary() -> Self {
+        let mut accounts = Self::at(API, data_file("accounts.json"));
+        accounts.path = None;
+        {
+            let mut settings = lock(&accounts.settings);
+            settings.addresses.clear();
+            settings.ways.clear();
+        }
+        accounts
     }
 
     fn at(api: &str, path: Option<PathBuf>) -> Self {
@@ -87,14 +110,51 @@ impl Accounts {
             .and_then(|path| std::fs::read(path).ok())
             .and_then(|text| serde_json::from_slice(&text).ok())
             .unwrap_or_default();
+        let random = || RandomState::new().hash_one(now());
         if settings.machine.is_empty() {
-            settings.machine = format!("{:08x}", RandomState::new().hash_one(now()) as u32);
+            settings.machine = format!("{:08x}", random() as u32);
+        }
+        if settings.salt.is_empty() {
+            settings.salt = format!("{:016x}{:016x}", random(), random());
         }
         Self {
             api: api.into(),
             path,
             settings: Mutex::new(settings),
         }
+    }
+
+    pub fn salt(&self) -> String {
+        lock(&self.settings).salt.clone()
+    }
+
+    pub fn way(&self, port: u16) -> Way {
+        let ways = &lock(&self.settings).ways;
+        ways.get(&port).cloned().unwrap_or_default()
+    }
+
+    pub fn set_way(&self, port: u16, way: Way) -> Result<(), String> {
+        self.change(|settings| {
+            if way == Way::default() {
+                settings.ways.remove(&port);
+            } else {
+                settings.ways.insert(port, way);
+            }
+        })
+    }
+
+    /// The token of a provider that has only one account.
+    pub fn token(&self, provider: Provider) -> Option<String> {
+        lock(&self.settings).tokens.get(&provider).cloned()
+    }
+
+    pub fn set_token(&self, provider: Provider, token: Option<String>) -> Result<(), String> {
+        self.change(|settings| {
+            match token {
+                Some(token) => settings.tokens.insert(provider, token),
+                None => settings.tokens.remove(&provider),
+            };
+        })
     }
 
     pub fn list(&self) -> Vec<AccountView> {
@@ -104,7 +164,10 @@ impl Accounts {
     /// The fixed address of a port.
     pub fn host(&self, port: u16) -> Option<String> {
         let settings = lock(&self.settings);
-        Some(settings.addresses.get(&port)?.host.clone())
+        match settings.ways.get(&port) {
+            Some(way) => way.address.clone(),
+            None => Some(settings.addresses.get(&port)?.host.clone()),
+        }
     }
 
     /// Adds the account of a token, or renews it when it is already here.

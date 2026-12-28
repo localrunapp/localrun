@@ -476,6 +476,11 @@ impl Engine {
         }
     }
 
+    /// Also while one opens again.
+    pub fn has_tunnels(&self) -> bool {
+        !lock(&self.published).is_empty()
+    }
+
     pub fn is_open(&self, port: u16) -> bool {
         let published = lock(&self.published);
         let tunnel = published.get(&port).and_then(|entry| entry.tunnel.as_ref());

@@ -3,7 +3,6 @@ import { invoke } from '@tauri-apps/api/core'
 import type { Account } from '~/composables/useAccounts'
 
 const OTHERS = ['ngrok', 'pinggy'] as const
-const INSTALL_COMMAND = 'brew install cloudflared'
 
 const { t } = useI18n()
 const errorText = useErrorText()
@@ -55,7 +54,7 @@ onMounted(async () => {
           </template>
           <template v-else-if="cloudflared === null">
             <p class="text-highlighted">{{ t('providers.missing') }}</p>
-            <CodeBlock :text="INSTALL_COMMAND" class="mt-3 max-w-md" />
+            <CodeBlock :text="installCommand()" class="mt-3 max-w-md" />
           </template>
           <p v-if="accounts && !accounts.length" class="mt-3 max-w-prose text-toned">{{ t('providers.emptyText') }}</p>
           <div v-for="account in accounts" :key="account.id" class="mt-5 border-t border-default pt-5">

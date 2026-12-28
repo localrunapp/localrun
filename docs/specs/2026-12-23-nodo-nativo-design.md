@@ -69,6 +69,8 @@ El panel hace lo mismo que la terminal: apps agrupadas por máquina, cada una co
   cuyo programa se cerró, y también el que sigue abierto pero no responde, si conserva su dirección o es de Pinggy, que no se
   reconecta. Una dirección aleatoria de Cloudflare que falla no se cambia, porque rompería los enlaces compartidos. Sin internet
   espera, y tras diez intentos fallidos se rinde. No renueva los 60 minutos gratuitos de Pinggy.
+- **Mantener despierto:** es opcional y viene apagado. Mientras haya túneles, pide al sistema que no se duerma solo; la pantalla sí se
+  apaga y cerrar la tapa lo duerme igual. En Linux lo pide a systemd y al escritorio, porque cada uno atiende un servicio distinto.
 - **Proveedores:** una o más cuentas de Cloudflare, cada una con un token. Una app puede tener una dirección fija en un dominio
   de esas cuentas. LocalRun nunca reemplaza un registro DNS que no creó, y al soltar una dirección borra solo su registro y su
   túnel. Los tokens quedan en un archivo que solo el usuario puede leer.

@@ -81,7 +81,12 @@
     "light": "Claro",
     "dark": "Oscuro",
     "language": "Idioma",
-    "version": "Versión"
+    "version": "Versión",
+    "awake": "Mantener despierto mientras haya túneles",
+    "awakeText": "La pantalla se puede apagar, pero el equipo no se duerme solo. Gasta más batería, y al cerrar la tapa se duerme igual.",
+    "awakeNow": "Activo ahora.",
+    "awakeLater": "Empezará cuando publiques una app.",
+    "awakeFailed": "El sistema no lo permitió."
   },
   "address": {
     "random": "Aleatoria (trycloudflare.com)",
@@ -182,7 +187,7 @@
     "deny": "No publicar"
   },
   "error": {
-    "missing": "Falta cloudflared. En un Mac: brew install cloudflared",
+    "missing": "Falta cloudflared. En Proveedores verás cómo instalarlo.",
     "slow": "{provider} tardó demasiado en responder. Inténtalo de nuevo.",
     "offline": "No hay conexión con Cloudflare.",
     "noApp": "Ninguna app responde en el puerto {port}.",

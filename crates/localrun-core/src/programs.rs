@@ -11,7 +11,11 @@ pub fn find(name: &str) -> Option<PathBuf> {
     let path = env::var_os("PATH").unwrap_or_default();
     env::split_paths(&path)
         .chain(EXTRA_FOLDERS.iter().map(PathBuf::from))
-        .chain(env::home_dir().map(|home| home.join(".docker/bin")))
+        .chain(
+            env::home_dir()
+                .into_iter()
+                .flat_map(|home| [home.join(".docker/bin"), home.join(".local/bin")]),
+        )
         .map(|folder| folder.join(&file))
         .find(|candidate| candidate.is_file())
 }

@@ -24,7 +24,7 @@ const CLOSE_TIMEOUT: Duration = Duration::from_secs(3);
 const CONNECTED: &str = "Registered tunnel connection";
 const LINES_WAITING: usize = 64;
 const LONGEST_LINE: usize = 4096;
-const MISSING: &str = "cloudflared is not installed. On a Mac: brew install cloudflared";
+const MISSING: &str = "cloudflared is not installed. The Providers page of LocalRun says how";
 
 #[derive(Clone, Debug, Serialize)]
 pub struct Cloudflared {

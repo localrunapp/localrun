@@ -81,7 +81,12 @@
     "light": "Light",
     "dark": "Dark",
     "language": "Language",
-    "version": "Version"
+    "version": "Version",
+    "awake": "Keep awake while there are tunnels",
+    "awakeText": "The screen can turn off, but the computer does not go to sleep by itself. It uses more battery, and closing the lid still puts it to sleep.",
+    "awakeNow": "Active now.",
+    "awakeLater": "It will start when you publish an app.",
+    "awakeFailed": "The system did not allow it."
   },
   "address": {
     "random": "Random (trycloudflare.com)",
@@ -182,7 +187,7 @@
     "deny": "Do not publish"
   },
   "error": {
-    "missing": "cloudflared is missing. On a Mac: brew install cloudflared",
+    "missing": "cloudflared is missing. Providers shows how to install it.",
     "slow": "{provider} took too long to answer. Try again.",
     "offline": "There is no connection with Cloudflare.",
     "noApp": "No app answers on port {port}.",

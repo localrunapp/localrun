@@ -10,7 +10,14 @@ const colorMode = useColorMode()
 const { language, setLanguage } = usePreferences()
 const toast = useToast()
 
+interface Awake {
+  enabled: boolean
+  active: boolean
+  error: string | null
+}
+
 const opensAtLogin = ref(false)
+const awake = ref<Awake>()
 const version = ref('')
 
 const theme = computed({
@@ -30,6 +37,25 @@ async function changeOpensAtLogin(enabled: boolean) {
   opensAtLogin.value = await invoke('opens_at_login')
 }
 
+async function changeKeepsAwake(enabled: boolean) {
+  try {
+    awake.value = await invoke<Awake>('set_keeps_awake', { enabled })
+  }
+  catch (error) {
+    toast.add({ title: t('settings.loginFailed'), description: String(error), color: 'error' })
+  }
+}
+
+async function readAwake() {
+  if (!document.hidden) awake.value = await invoke<Awake>('keeps_awake')
+}
+let timer: ReturnType<typeof setInterval>
+onBeforeUnmount(() => clearInterval(timer))
+
+onMounted(() => {
+  readAwake()
+  timer = setInterval(readAwake, 2000)
+})
 onMounted(async () => {
   [opensAtLogin.value, version.value] = await Promise.all([
     invoke<boolean>('opens_at_login'),
@@ -49,6 +75,14 @@ onMounted(async () => {
             :model-value="opensAtLogin" :label="t('settings.login')" :description="t('settings.loginText')"
             @update:model-value="changeOpensAtLogin"
           />
+          <div>
+            <USwitch
+              :model-value="awake?.enabled ?? false" :label="t('settings.awake')" :description="t('settings.awakeText')"
+              @update:model-value="changeKeepsAwake"
+            />
+            <p v-if="awake?.error" role="alert" class="ml-11 mt-1 text-sm text-error [overflow-wrap:anywhere]">{{ t('settings.awakeFailed') }} {{ awake.error }}</p>
+            <p v-else-if="awake?.enabled" class="ml-11 mt-1 text-sm text-primary">{{ awake.active ? t('settings.awakeNow') : t('settings.awakeLater') }}</p>
+          </div>
           <div class="flex gap-4">
             <UFormField :label="t('settings.theme')">
               <USelect v-model="theme" :items="themes" class="w-48" />

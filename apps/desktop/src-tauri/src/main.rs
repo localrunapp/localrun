@@ -1,10 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod agents;
+mod awake;
 
 use std::sync::Arc;
 
 use agents::Agents;
+use awake::Awake;
 use localrun_core::{
     AccountView, AppView, Cloudflared, Engine, Event, Offer, Period, Provider, Providers, Summary,
     Traffic, Usage, Way, Who,
@@ -224,6 +226,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         let _ = handle.run_on_main_thread(move || show(&shown));
     }));
     let agents = Agents::load(engine.clone(), approvals)?;
+    app.manage(Awake::load(engine.clone()));
     app.manage(engine);
     app.manage(agents);
     let handle = app.handle().clone();
@@ -272,6 +275,8 @@ fn main() {
             copy,
             open_url,
             open_folder,
+            awake::keeps_awake,
+            awake::set_keeps_awake,
             opens_at_login,
             set_opens_at_login
         ])

@@ -4,12 +4,35 @@
 
 # LocalRun
 
-Give your localhost a public address. LocalRun is a self-hosted dashboard that publishes local apps through Cloudflare quick
-tunnels or Pinggy, with an optional password on the link and no LocalRun account.
+Give your localhost a public address. LocalRun is an app for Mac and Linux that lists what runs on your computer and publishes it
+with a switch, through Cloudflare, ngrok or Pinggy. It has no account and no server of its own.
 
-![The Tunnels page: your machine on the left, the public addresses on the right](apps/website/public/screenshots/tunnels-light.webp)
+![The Apps page: your computer on the left, the public addresses on the right](apps/website/public/screenshots/apps-light.webp)
 
-## Quick start (Docker)
+- Finds the apps that you start and the ones in Docker.
+- Publishes HTTP, TCP, TLS and UDP, and says when a provider asks for a paid plan.
+- Keeps an address in your own domain, with Cloudflare.
+- Checks each public address from the internet, and opens lost tunnels again.
+- Shows the traffic of each app, kept on your computer.
+- Has an MCP server, so your AI agent can publish an app. It asks you first.
+
+## Install
+
+Download it from [Releases](https://github.com/localrunapp/localrun/releases): a `.dmg` for Mac, or a `.deb`, `.rpm` or AppImage for
+Linux. For tunnels through Cloudflare, also install `cloudflared` (`brew install cloudflared`).
+
+It is an early version, and Apple has not notarized it. The first time, macOS blocks it: go to **System Settings → Privacy &
+Security** and select **Open Anyway**. The [installation page](apps/website/content/en/1.getting-started/2.installation.md) has
+the details.
+
+The app cannot ask for a password yet: anyone with the address can open what you publish.
+
+The full documentation is in [`apps/website/content`](apps/website/content/en), in English and Spanish.
+
+## Docker panel
+
+The first version of LocalRun is a web panel that runs in Docker. It can put a password on the link and has an agent for other
+machines.
 
 ```bash
 git clone https://github.com/localrunapp/localrun.git
@@ -17,53 +40,55 @@ cd localrun
 docker compose up -d
 ```
 
-| URL | What |
-|-----|------|
-| http://localhost:3006 | Dashboard |
-| http://localhost:8000/docs | REST API (OpenAPI) |
-
-The first visit asks you to choose a password. The portal needs the Docker socket to start tunnel
-containers; data and the generated JWT key live in the `localrun-data` volume.
-
-Your own domain on Cloudflare and ngrok do not work yet: see [known issues](docs/known-issues.md) and the
-[roadmap](apps/website/content/en/5.project/2.roadmap.md). The full documentation is in
-[`apps/website/content`](apps/website/content/en), in English and Spanish.
+Open http://localhost:3006 and choose a password. The panel needs the Docker socket to start tunnel containers. Read its
+[documentation](apps/website/content/en/3.docker/01.installation.md) and [known issues](docs/known-issues.md).
 
 ## Development
 
-Requirements: [uv](https://docs.astral.sh/uv/), [pnpm](https://pnpm.io/) 9, Node 22, Docker.
+The app needs [Rust](https://rustup.rs/), [pnpm](https://pnpm.io/) 9, Node 22 and the
+[requirements of Tauri](https://tauri.app/start/prerequisites/):
+
+```bash
+cd apps/desktop
+pnpm install
+pnpm dev                 # run the app
+cargo test --workspace   # tests
+```
+
+The Docker panel needs [uv](https://docs.astral.sh/uv/), pnpm, Node and Docker:
 
 ```bash
 make dev    # backend on :8000 and frontend on :3006, with hot reload
 make test   # backend tests
-make lint   # backend lint
-make build  # portal Docker image
 ```
 
-`make help` lists every target. Each app also has its own README. To send a change, read
-[CONTRIBUTING.md](CONTRIBUTING.md); to report a vulnerability, [SECURITY.md](SECURITY.md).
+Each app has its own README. To send a change, read [CONTRIBUTING.md](CONTRIBUTING.md); to report a vulnerability,
+[SECURITY.md](SECURITY.md).
 
 ## Repository layout
 
 | Path | What | Stack |
 |------|------|-------|
-| `apps/backend` | Portal API: tunnels, services, servers, DNS | FastAPI, SQLModel, SQLite |
-| `apps/frontend` | Portal dashboard | Nuxt 4, Tailwind 4 |
-| `apps/cli` | `localrun` agent installed on each server (monitoring, terminal, service scan) | Node, OCLIF |
-| `apps/tunnel-agent` | Lightweight tunnel containers with metrics, one image per provider | Go |
+| `apps/desktop` | The app: window and menu bar | Tauri, Nuxt |
+| `crates/localrun-core` | Its engine: apps, tunnels, checks and traffic | Rust, SQLite |
+| `crates/localrun-mcp` | MCP server of the app | Rust |
+| `crates/localrun-cli` | The same engine from the terminal | Rust |
 | `apps/website` | Website and documentation | Nuxt, Docus |
-| `docker/` | Portal image runtime (supervisord, entrypoint, healthcheck) | |
+| `apps/backend`, `apps/frontend` | Docker panel | FastAPI, Nuxt |
+| `apps/tunnel-agent` | Tunnel containers of the Docker panel | Go |
+| `apps/cli` | Agent of the Docker panel for other machines | Node, OCLIF |
 | `docs/` | Specs, plans and assets | |
 
 ## Releases
 
-Each app is released with its own tag:
-
 | Tag | Publishes |
 |-----|-----------|
+| `desktop-vX.Y.Z` | Installers of the app for Mac and Linux, on the GitHub release |
 | `portal-vX.Y.Z` | `ghcr.io/localrunapp/portal` (amd64, arm64) |
 | `cli-vX.Y.Z` | CLI tarballs for macOS, Linux and Windows on the GitHub release |
 | `tunnel-agent-vX.Y.Z` | `ghcr.io/localrunapp/{cloudflared,ngrok,pinggy}` |
+
+The website is published from `main`.
 
 ## License
 

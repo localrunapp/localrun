@@ -4,7 +4,7 @@ The app: lists what runs on this machine and publishes it with a switch. Closing
 tunnels open. Built with Tauri; the work happens in
 [`localrun-core`](../../crates/localrun-core), which the [`localrun`](../../crates/localrun-cli) command also uses.
 
-Prototype. Quitting the app closes the tunnels. What each provider needs:
+Quitting the app closes the tunnels. What each provider needs:
 
 | Provider | Protocols | Needs |
 |---|---|---|

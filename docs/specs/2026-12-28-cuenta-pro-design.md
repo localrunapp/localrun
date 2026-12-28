@@ -1,6 +1,6 @@
 # Cuenta Pro: administrar varios equipos
 
-Estado: propuesta. Completa [LocalRun nativo](2026-12-23-nodo-nativo-design.md) y reemplaza el plan Plus de
+Estado: pospuesta el 2026-12-28. LocalRun no opera servicios propios; se retoma solo si hay uso real que lo pida. Completa [LocalRun nativo](2026-12-23-nodo-nativo-design.md) y reemplaza el plan Plus de
 [Producto, documentación y web](2026-12-22-producto-web-docs-design.md). Los precios son hipótesis, no están validados.
 
 ## Para quién

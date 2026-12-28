@@ -119,9 +119,7 @@ mod system {
     /// Each desktop listens to a different service, so this asks all of them.
     pub fn ask() -> Result<Request, String> {
         let system = ask_system();
-        let session = Connection::session()
-            .ok()
-            .filter(|session| ask_desktop(session));
+        let session = Connection::session().ok().filter(ask_desktop);
         match (system, session) {
             (Err(error), None) => Err(error.to_string()),
             (system, session) => Ok(Request {

@@ -21,3 +21,6 @@ Every change on `main` is published to GitHub Pages by `website-deploy.yml`. `NU
 `https://localrun.app`). The build is plain static files: any static host works, with `.output/public` as the folder to publish.
 
 Only list a feature as tested after checking it end to end, and update both languages in the same change.
+
+The `Dockerfile` builds the same files and serves them with nginx on port 80, for a server with Docker or Dokploy:
+`docker build -t localrun-website apps/website`.

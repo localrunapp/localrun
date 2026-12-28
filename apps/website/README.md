@@ -17,10 +17,14 @@ pnpm preview  # serve the build
 | Version and download links | `utils/links.ts` |
 | Language redirect at `/` | `public/index.html` |
 
-Every change on `main` is published to GitHub Pages by `website-deploy.yml`. `NUXT_SITE_URL` sets the public address (default
-`https://localrun.app`). The build is plain static files: any static host works, with `.output/public` as the folder to publish.
+https://localrun.app runs on a server with Dokploy, which builds the `Dockerfile` of this folder from `main`. The image serves the
+static files with nginx on port 80:
+
+```bash
+docker build -t localrun-website apps/website
+```
+
+`NUXT_SITE_URL` sets the public address (default `https://localrun.app`). The build is plain static files: any static host works, with
+`.output/public` as the folder to publish.
 
 Only list a feature as tested after checking it end to end, and update both languages in the same change.
-
-The `Dockerfile` builds the same files and serves them with nginx on port 80, for a server with Docker or Dokploy:
-`docker build -t localrun-website apps/website`.

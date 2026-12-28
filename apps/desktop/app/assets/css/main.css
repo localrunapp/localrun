@@ -38,6 +38,7 @@
   --internet: #c3e2ef;
   --on-internet: #1d2a31;
   --on-internet-soft: #43575f;
+  --on-internet-error: #8f1717;
 }
 
 .dark {
@@ -53,6 +54,7 @@
   --sidebar: #191a1e;
   --internet: #a9cddd;
   --on-internet-soft: #3a4d56;
+  --on-internet-error: #7a1212;
 }
 
 @theme inline {
@@ -61,6 +63,7 @@
   --color-internet: var(--internet);
   --color-on-internet: var(--on-internet);
   --color-internet-soft: var(--on-internet-soft);
+  --color-internet-error: var(--on-internet-error);
 }
 
 html, body, #__nuxt {

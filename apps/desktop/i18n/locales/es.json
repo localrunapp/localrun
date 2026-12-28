@@ -12,7 +12,8 @@
     "nothingPublic": "Nada público",
     "empty": "No hay apps corriendo",
     "emptyText": "Inicia una en este equipo o en Docker y aparecerá aquí.",
-    "noMatch": "Ninguna app coincide con tu búsqueda"
+    "noMatch": "Ninguna app coincide con tu búsqueda",
+    "failing": "{n} no funciona | {n} no funcionan"
   },
   "app": {
     "toggle": "Publicar {name}",
@@ -56,7 +57,9 @@
     "closed": "Cerrada",
     "failed": "No se pudo abrir",
     "lost": "El túnel se cerró solo",
-    "byAgent": "por un agente"
+    "byAgent": "por un agente",
+    "down": "Dejó de funcionar",
+    "up": "Volvió a funcionar"
   },
   "activity": {
     "empty": "Aún no hay nada. Aquí verás los túneles que se abren y se cierran."
@@ -198,7 +201,10 @@
     "ngrokToken": "ngrok no acepta ese token.",
     "ngrokCard": "ngrok pide registrar una tarjeta en tu cuenta para usar TCP.",
     "ngrokSessions": "Tu plan de ngrok no permite más conexiones a la vez.",
-    "ngrokLimit": "Llegaste al límite mensual de tu plan de ngrok."
+    "ngrokLimit": "Llegaste al límite mensual de tu plan de ngrok.",
+    "app": "La app no responde",
+    "name": "La dirección no existe en internet",
+    "tunnel": "La dirección no responde desde internet"
   },
   "period": {
     "hour": "Hora",
@@ -243,5 +249,13 @@
     "pinggyPro": "Usa tu plan de pago Pinggy Pro. No se cierra a los 60 minutos.",
     "pinggyProgram": "Para UDP falta el programa de Pinggy, que usa Node:",
     "connect": "Conecta tu cuenta de {name}"
+  },
+  "health": {
+    "checking": "Revisando",
+    "works": "Funciona",
+    "unknown": "Sin revisar",
+    "since": "conectada hace {time}",
+    "closes": "se cierra en {time}",
+    "checked": "Revisada hace {time}"
   }
 }

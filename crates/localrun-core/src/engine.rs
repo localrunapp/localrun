@@ -7,6 +7,7 @@ use tokio::sync::Mutex as AsyncMutex;
 
 use crate::accounts::{AccountView, Accounts};
 use crate::detect::{self, App, Detector};
+use crate::health::{self, Change, Checkup, Health, Probe};
 use crate::proxy::Proxy;
 use crate::relay::Relay;
 use crate::store::{Period, Store, Summary};
@@ -22,6 +23,9 @@ const NOTHING_READY: &str = "No provider is ready for that protocol. Connect one
 const UNAVAILABLE: &str = "That provider does not offer that protocol";
 const SAVE_EVERY: Duration = Duration::from_secs(30);
 const TIDY_EVERY: u32 = 120;
+const LOOK_EVERY: Duration = Duration::from_secs(1);
+/// How long the free tunnels of Pinggy last.
+const HOUR: u64 = 60 * 60 * 1000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -45,6 +49,11 @@ pub struct AppView {
     pub protocol: Protocol,
     /// Milliseconds since 1970.
     pub published_at: Option<u64>,
+    /// When the provider closes it, if its plan has a limit.
+    pub closes_at: Option<u64>,
+    /// Missing until the first check ends.
+    pub health: Option<Health>,
+    pub checked_at: Option<u64>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
@@ -55,6 +64,10 @@ pub enum EventKind {
     Failed,
     /// Closed without anyone asking.
     Lost,
+    /// Open, but visits do not reach the app.
+    Down,
+    /// Visits reach the app again.
+    Up,
 }
 
 /// Who asked for something.
@@ -95,6 +108,10 @@ struct Published {
     /// The scan finds it. The others are not known to have stopped.
     listed: bool,
     since: u64,
+    /// How long the plan of the provider lets it be open.
+    limit: Option<u64>,
+    probe: Arc<Probe>,
+    checkup: Checkup,
 }
 
 /// What counts the traffic.
@@ -171,6 +188,11 @@ impl Engine {
                 .or_insert_with(|| view(entry.app.clone(), !entry.listed));
             row.url = entry.tunnel.as_ref().map(|tunnel| tunnel.url.clone());
             row.published_at = entry.tunnel.as_ref().map(|_| entry.since);
+            row.closes_at = row
+                .published_at
+                .and_then(|since| Some(since + entry.limit?));
+            row.health = entry.checkup.health;
+            row.checked_at = entry.checkup.checked_at;
             row.visibility = match entry.tunnel {
                 Some(_) => Visibility::Internet,
                 None => Visibility::Opening,
@@ -197,6 +219,8 @@ impl Engine {
     /// Publishes without remembering the way.
     pub async fn publish_by(&self, port: u16, way: Way, who: Who) -> Result<String, String> {
         self.check(&way)?;
+        let plan = way::plan(way.provider, way.protocol, self.tools());
+        let probe = Arc::new(Probe::new());
         let detected = self.app(port).filter(|_| way.protocol != Protocol::Udp);
         let listed = detected.is_some();
         let app = match detected {
@@ -217,10 +241,13 @@ impl Engine {
                 way: way.clone(),
                 listed,
                 since: now(),
+                limit: (plan == Plan::Hour).then_some(HOUR),
+                probe: probe.clone(),
+                checkup: Checkup::new(),
             };
             published.insert(port, entry);
         }
-        match self.open(&app, &way).await {
+        match self.open(&app, &way, probe).await {
             Ok((tunnel, between)) => {
                 let url = tunnel.url.clone();
                 // Someone may have closed it while it opened
@@ -243,16 +270,27 @@ impl Engine {
         }
     }
 
-    async fn open(&self, app: &App, way: &Way) -> Result<(Tunnel, Between), String> {
+    async fn open(
+        &self,
+        app: &App,
+        way: &Way,
+        probe: Arc<Probe>,
+    ) -> Result<(Tunnel, Between), String> {
         let port = app.address.port();
         let counter = lock(&self.counters)
             .entry((app.name.clone(), port))
             .or_insert_with(|| Arc::new(Counter::new(&self.accounts.salt())))
             .clone();
         let between = match way.protocol {
-            Protocol::Http => Proxy::start(app.address, counter).await.map(Between::Http),
-            Protocol::Udp => Relay::udp(app.address, counter).await.map(Between::Other),
-            _ => Relay::tcp(app.address, counter).await.map(Between::Other),
+            Protocol::Http => Proxy::start(app.address, counter, probe)
+                .await
+                .map(Between::Http),
+            Protocol::Udp => Relay::udp(app.address, counter, probe)
+                .await
+                .map(Between::Other),
+            _ => Relay::tcp(app.address, counter, probe)
+                .await
+                .map(Between::Other),
         };
         let between = between.map_err(|error| error.to_string())?;
         let service = match &between {
@@ -470,6 +508,56 @@ impl Engine {
         }
     }
 
+    /// Visits the public addresses from time to time to know whether they work. It never ends.
+    pub async fn keep_checked(self: Arc<Self>) {
+        loop {
+            for (port, probe, visits) in self.due() {
+                let engine = self.clone();
+                tokio::spawn(async move { engine.look(port, probe, visits).await });
+            }
+            tokio::time::sleep(LOOK_EVERY).await;
+        }
+    }
+
+    fn due(&self) -> Vec<(u16, Arc<Probe>, bool)> {
+        let mut published = lock(&self.published);
+        let mut due = Vec::new();
+        for (port, entry) in published.iter_mut() {
+            if entry.tunnel.is_none() {
+                continue;
+            }
+            if let Some(visits) = entry.checkup.start() {
+                due.push((*port, entry.probe.clone(), visits));
+            }
+        }
+        due
+    }
+
+    async fn look(&self, port: u16, probe: Arc<Probe>, visits: bool) {
+        let (app, url, protocol) = {
+            let published = lock(&self.published);
+            let Some(entry) = published.get(&port) else {
+                return;
+            };
+            let Some(tunnel) = &entry.tunnel else { return };
+            (entry.app.address, tunnel.url.clone(), entry.way.protocol)
+        };
+        let found = health::check(app, &url, protocol, &probe, visits).await;
+        let mut published = lock(&self.published);
+        // It may have been closed, and even opened again
+        let entry = published
+            .get_mut(&port)
+            .filter(|entry| Arc::ptr_eq(&entry.probe, &probe));
+        let Some(entry) = entry else { return };
+        match entry.checkup.finish(found, entry.way.provider) {
+            Some(Change::Down(reason)) => {
+                self.record(EventKind::Down, Who::User, &entry.app, Some(reason.into()));
+            }
+            Some(Change::Up) => self.record(EventKind::Up, Who::User, &entry.app, Some(url)),
+            None => {}
+        }
+    }
+
     fn save(&self) {
         let counters = lock(&self.counters).clone();
         for ((app, port), counter) in counters {
@@ -592,6 +680,9 @@ fn view(app: App, running: bool) -> AppView {
         provider: Provider::default(),
         protocol: Protocol::default(),
         published_at: None,
+        closes_at: None,
+        health: None,
+        checked_at: None,
     }
 }
 

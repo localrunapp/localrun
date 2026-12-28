@@ -55,7 +55,10 @@ onBeforeUnmount(() => clearInterval(timer))
 
     <div v-if="app" class="min-h-0 flex-1 overflow-y-auto border-t border-accented">
       <div v-if="live" class="flex items-center gap-3 bg-internet px-6 py-4 text-on-internet">
-        <p class="min-w-0 flex-1 font-mono font-medium [overflow-wrap:anywhere]" data-selectable>{{ app.url }}</p>
+        <div class="min-w-0 flex-1">
+          <p class="font-mono font-medium [overflow-wrap:anywhere]" data-selectable>{{ app.url }}</p>
+          <AppHealth :app="app" class="mt-1" />
+        </div>
         <p class="shrink-0 text-sm">{{ app.protocol.toUpperCase() }} · {{ PROVIDERS[app.provider] }}</p>
         <CopyButton :text="app.url!" :label="t('app.copy')" class="text-on-internet hover:bg-on-internet/10" />
         <UButton

@@ -1,6 +1,9 @@
 /** The engine answers in English. */
 const KNOWN: [RegExp, string][] = [
   [/^cloudflared is not installed/, 'missing'],
+  [/^The app does not answer/, 'app'],
+  [/^The address does not exist/, 'name'],
+  [/^The address does not answer/, 'tunnel'],
   [/^pinggy is not installed/, 'missingPinggy'],
   [/^(?<provider>\w+) took too long/, 'slow'],
   [/^Connect your ngrok account first/, 'noNgrok'],

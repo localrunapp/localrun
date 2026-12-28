@@ -57,7 +57,7 @@ struct Publication {
 #[tool_router]
 impl Tools {
     #[tool(
-        description = "Lists the apps running on this machine, with their port and public address if they have one",
+        description = "Lists the apps running on this machine, with their port and public address if they have one. `health` says what the last visit to that address found: works, app (the app does not answer on this machine), name (the address does not exist), tunnel (the address does not answer from the internet) or unknown. Times are milliseconds since 1970",
         annotations(read_only_hint = true)
     )]
     async fn list_apps(&self) -> String {
@@ -190,5 +190,9 @@ fn describe(view: &AppView) -> Value {
         "fixed_address": view.host,
         "protocol": view.protocol,
         "provider": view.provider,
+        "published_at": view.published_at,
+        "closes_at": view.closes_at,
+        "health": view.health,
+        "checked_at": view.checked_at,
     })
 }

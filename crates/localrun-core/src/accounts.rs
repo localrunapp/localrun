@@ -1,5 +1,4 @@
 use std::collections::BTreeMap;
-use std::hash::{BuildHasher, RandomState};
 use std::path::PathBuf;
 use std::sync::Mutex;
 
@@ -8,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::cloudflare::{Cloudflare, API};
 use crate::files::{data_file, write_private};
 use crate::way::{Provider, Way};
-use crate::{lock, now};
+use crate::{lock, now, random};
 
 /// Where Cloudflare sends what it receives for a tunnel.
 const TARGET: &str = "cfargotunnel.com";
@@ -110,7 +109,6 @@ impl Accounts {
             .and_then(|path| std::fs::read(path).ok())
             .and_then(|text| serde_json::from_slice(&text).ok())
             .unwrap_or_default();
-        let random = || RandomState::new().hash_one(now());
         if settings.machine.is_empty() {
             settings.machine = format!("{:08x}", random() as u32);
         }

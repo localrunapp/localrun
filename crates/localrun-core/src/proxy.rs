@@ -8,7 +8,7 @@ use bytes::Bytes;
 use http_body_util::combinators::BoxBody;
 use http_body_util::{BodyExt, Full};
 use hyper::body::{Body, Incoming};
-use hyper::header::{HeaderMap, HeaderValue, HOST, USER_AGENT};
+use hyper::header::{HeaderMap, HeaderValue, CACHE_CONTROL, HOST, USER_AGENT};
 use hyper::service::service_fn;
 use hyper::{Request, Response, StatusCode};
 use hyper_util::rt::TokioIo;
@@ -16,6 +16,7 @@ use tokio::io::copy_bidirectional;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::task::{JoinHandle, JoinSet};
 
+use crate::health::{self, Probe};
 use crate::traffic::{Counter, Visitor};
 
 type Content = BoxBody<Bytes, hyper::Error>;
@@ -27,7 +28,11 @@ pub(crate) struct Proxy {
 }
 
 impl Proxy {
-    pub async fn start(app: SocketAddr, counter: Arc<Counter>) -> io::Result<Self> {
+    pub async fn start(
+        app: SocketAddr,
+        counter: Arc<Counter>,
+        probe: Arc<Probe>,
+    ) -> io::Result<Self> {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?;
         let address = listener.local_addr()?;
         let task = tokio::spawn(async move {
@@ -37,7 +42,7 @@ impl Proxy {
                 tokio::select! {
                     accepted = listener.accept() => {
                         if let Ok((stream, _)) = accepted {
-                            connections.spawn(serve(stream, app, counter.clone()));
+                            connections.spawn(serve(stream, app, counter.clone(), probe.clone()));
                         }
                     }
                     Some(_) = connections.join_next() => {}
@@ -54,16 +59,34 @@ impl Drop for Proxy {
     }
 }
 
-async fn serve(stream: TcpStream, app: SocketAddr, counter: Arc<Counter>) {
+async fn serve(stream: TcpStream, app: SocketAddr, counter: Arc<Counter>, probe: Arc<Probe>) {
     let service = service_fn(|request| {
-        let counter = counter.clone();
-        async move { Ok::<_, Infallible>(answer(request, app, counter).await) }
+        let (counter, probe) = (counter.clone(), probe.clone());
+        async move {
+            Ok::<_, Infallible>(match recognize(&request, &probe) {
+                Some(answer) => answer,
+                None => answer(request, app, counter).await,
+            })
+        }
     });
     let _ = hyper::server::conn::http1::Builder::new()
         .preserve_header_case(true)
         .serve_connection(TokioIo::new(stream), service)
         .with_upgrades()
         .await;
+}
+
+/// Answers the visits of LocalRun itself.
+fn recognize(request: &Request<Incoming>, probe: &Probe) -> Option<Response<Content>> {
+    let key = request.headers().get(health::HEADER)?;
+    if *key != probe.key {
+        return None;
+    }
+    let mut response = Response::new(Full::default().map_err(|never| match never {}).boxed());
+    response.headers_mut().insert(health::HEADER, key.clone());
+    let no_store = HeaderValue::from_static("no-store");
+    response.headers_mut().insert(CACHE_CONTROL, no_store);
+    Some(response)
 }
 
 async fn answer(
@@ -199,7 +222,9 @@ mod tests {
     async fn forwards_and_counts() {
         let (address, asked) = app("HTTP/1.1 201 Created\r\ncontent-length: 2\r\n\r\nok").await;
         let counter = Arc::new(Counter::default());
-        let proxy = Proxy::start(address, counter.clone()).await.unwrap();
+        let proxy = Proxy::start(address, counter.clone(), Arc::new(Probe::new()))
+            .await
+            .unwrap();
         let request = "GET /cart?token=1 HTTP/1.1\r\nHost: shop.example.com\r\nCF-IPCountry: CL\r\nCF-Connecting-IP: 1.1.1.1\r\nConnection: close\r\n\r\n";
         let (_, answer) = ask(&proxy, request).await;
         assert!(
@@ -230,7 +255,9 @@ mod tests {
             "HTTP/1.1 101 Switching Protocols\r\nconnection: upgrade\r\nupgrade: websocket\r\n\r\n",
         )
         .await;
-        let proxy = Proxy::start(address, Arc::default()).await.unwrap();
+        let proxy = Proxy::start(address, Arc::default(), Arc::new(Probe::new()))
+            .await
+            .unwrap();
         let request =
             "GET /hmr HTTP/1.1\r\nHost: a\r\nConnection: upgrade\r\nUpgrade: websocket\r\n\r\n";
         let (mut stream, answer) = ask(&proxy, request).await;
@@ -244,9 +271,13 @@ mod tests {
     #[tokio::test]
     async fn answers_when_the_app_is_down() {
         let counter = Arc::new(Counter::default());
-        let proxy = Proxy::start("127.0.0.1:9".parse().unwrap(), counter.clone())
-            .await
-            .unwrap();
+        let proxy = Proxy::start(
+            "127.0.0.1:9".parse().unwrap(),
+            counter.clone(),
+            Arc::new(Probe::new()),
+        )
+        .await
+        .unwrap();
         let (_, answer) = ask(&proxy, "GET / HTTP/1.1\r\nHost: a\r\n\r\n").await;
         assert!(answer.starts_with("HTTP/1.1 502"), "{answer}");
         let errors: u64 = counter.take().iter().map(|(_, minute)| minute.errors).sum();

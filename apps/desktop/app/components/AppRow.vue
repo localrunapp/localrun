@@ -10,6 +10,7 @@ const { failures, publish, unpublish } = useApps()
 const live = computed(() => app.visibility === 'internet')
 const opening = computed(() => app.visibility === 'opening')
 const web = computed(() => app.protocol === 'http')
+const failing = computed(() => live.value && fails(app.health))
 const failure = computed(() => failures.value[app.port])
 const address = computed(() => app.url?.replace('https://', '') ?? '')
 
@@ -40,24 +41,27 @@ const actionClass = 'text-on-internet hover:bg-on-internet/10 active:bg-on-inter
       </NuxtLink>
       <div
         class="wire ml-5 min-w-6 flex-1"
-        :class="live || opening ? 'text-primary' : 'text-(--ui-border-accented)'"
-        :data-live="live || opening"
+        :class="failing ? 'text-error' : live || opening ? 'text-primary' : 'text-(--ui-border-accented)'"
+        :data-live="(live || opening) && !failing"
         aria-hidden="true"
       />
     </div>
 
-    <div class="flex min-w-0 items-center border-t border-on-internet/15 py-3 pr-4 text-on-internet" aria-live="polite">
+    <div class="flex min-w-0 items-center border-t border-on-internet/15 py-3 pr-4 text-on-internet">
       <template v-if="live">
-        <div class="wire w-8 shrink-0" data-live="true" aria-hidden="true" />
-        <button
-          v-if="web" type="button"
-          class="min-w-0 flex-1 pl-4 text-left font-mono text-sm font-medium underline-offset-4 [overflow-wrap:anywhere] hover:underline focus-visible:outline-2 focus-visible:outline-on-internet"
-          :aria-label="t('app.open', { address })"
-          @click="invoke('open_url', { url: app.url })"
-        >
-          {{ address }}
-        </button>
-        <p v-else class="min-w-0 flex-1 pl-4 font-mono text-sm font-medium [overflow-wrap:anywhere]" data-selectable>{{ address }}</p>
+        <div class="wire w-8 shrink-0" :class="{ 'text-internet-error': failing }" :data-live="!failing" aria-hidden="true" />
+        <div class="min-w-0 flex-1 pl-4">
+          <button
+            v-if="web" type="button"
+            class="text-left font-mono text-sm font-medium underline-offset-4 [overflow-wrap:anywhere] hover:underline focus-visible:outline-2 focus-visible:outline-on-internet"
+            :aria-label="t('app.open', { address })"
+            @click="invoke('open_url', { url: app.url })"
+          >
+            {{ address }}
+          </button>
+          <p v-else class="font-mono text-sm font-medium [overflow-wrap:anywhere]" data-selectable>{{ address }}</p>
+          <AppHealth :app="app" class="mt-0.5" />
+        </div>
         <CopyButton :text="app.url!" :label="t('app.copy')" size="lg" class="ml-2" :class="actionClass" />
         <UPopover v-if="web">
           <UButton color="neutral" variant="ghost" size="lg" icon="i-lucide-qr-code" :aria-label="t('app.qr')" :class="actionClass" />
@@ -68,9 +72,9 @@ const actionClass = 'text-on-internet hover:bg-on-internet/10 active:bg-on-inter
       </template>
       <template v-else-if="opening">
         <div class="wire w-8 shrink-0 opacity-40" data-live="true" aria-hidden="true" />
-        <p class="pl-4">{{ t('app.opening') }}</p>
+        <p class="pl-4" role="status">{{ t('app.opening') }}</p>
       </template>
-      <p v-else-if="failure" class="line-clamp-3 pl-6 text-sm [overflow-wrap:anywhere]">
+      <p v-else-if="failure" role="alert" class="line-clamp-3 pl-6 text-sm [overflow-wrap:anywhere]">
         <strong>{{ t('app.failed') }}</strong> {{ errorText(failure) }}
       </p>
       <p v-else class="pl-6 text-internet-soft [overflow-wrap:anywhere]">{{ app.host ? t('app.privateHost', { host: app.host }) : t('app.private') }}<span v-if="app.provider !== 'cloudflare'"> · {{ app.protocol.toUpperCase() }}, {{ PROVIDERS[app.provider] }}</span></p>

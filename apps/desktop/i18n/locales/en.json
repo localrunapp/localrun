@@ -12,7 +12,8 @@
     "nothingPublic": "Nothing public",
     "empty": "No apps running",
     "emptyText": "Start one on this computer or in Docker and it will show up here.",
-    "noMatch": "No app matches your search"
+    "noMatch": "No app matches your search",
+    "failing": "{n} not working | {n} not working"
   },
   "app": {
     "toggle": "Publish {name}",
@@ -56,7 +57,9 @@
     "closed": "Closed",
     "failed": "Could not open",
     "lost": "The tunnel closed by itself",
-    "byAgent": "by an agent"
+    "byAgent": "by an agent",
+    "down": "Stopped working",
+    "up": "Works again"
   },
   "activity": {
     "empty": "Nothing yet. Tunnels that open and close will show up here."
@@ -198,7 +201,10 @@
     "ngrokToken": "ngrok does not accept that token.",
     "ngrokCard": "ngrok asks for a payment card in your account to use TCP.",
     "ngrokSessions": "Your ngrok plan does not allow more connections at once.",
-    "ngrokLimit": "You reached the monthly limit of your ngrok plan."
+    "ngrokLimit": "You reached the monthly limit of your ngrok plan.",
+    "app": "The app does not answer",
+    "name": "The address does not exist on the internet",
+    "tunnel": "The address does not answer from the internet"
   },
   "period": {
     "hour": "Hour",
@@ -243,5 +249,13 @@
     "pinggyPro": "Uses your paid Pinggy Pro plan. It does not close after 60 minutes.",
     "pinggyProgram": "UDP needs the Pinggy program, which uses Node:",
     "connect": "Connect your {name} account"
+  },
+  "health": {
+    "checking": "Checking",
+    "works": "Works",
+    "unknown": "Not checked",
+    "since": "connected for {time}",
+    "closes": "closes in {time}",
+    "checked": "Checked {time} ago"
   }
 }

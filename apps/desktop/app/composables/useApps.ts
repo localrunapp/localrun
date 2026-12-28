@@ -1,5 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 
+export type Health = 'works' | 'app' | 'name' | 'tunnel' | 'unknown'
+
 export interface App {
   name: string
   runs_on: string
@@ -15,12 +17,17 @@ export interface App {
   provider: Provider
   protocol: Protocol
   published_at: number | null
+  /** When the provider closes it, if its plan has a limit. */
+  closes_at: number | null
+  /** Missing until the first check ends. */
+  health: Health | null
+  checked_at: number | null
 }
 
 export interface TunnelEvent {
   id: number
   at: number
-  kind: 'published' | 'closed' | 'failed' | 'lost'
+  kind: 'published' | 'closed' | 'failed' | 'lost' | 'down' | 'up'
   who: 'user' | 'agent'
   app: string
   port: number
@@ -28,6 +35,8 @@ export interface TunnelEvent {
 }
 
 const REFRESH_EVERY = 3000
+
+export const fails = (health: Health | null) => health === 'app' || health === 'name' || health === 'tunnel'
 
 let latest = 0
 
@@ -39,6 +48,8 @@ export function useApps() {
   const { t } = useI18n()
 
   const published = computed(() => (apps.value ?? []).filter(app => app.visibility === 'internet'))
+
+  const failing = computed(() => published.value.filter(app => fails(app.health)))
 
   async function refresh() {
     const request = ++latest
@@ -79,7 +90,7 @@ export function useApps() {
     await refresh()
   }
 
-  return { apps, published, events, failures, refresh, publish, unpublish }
+  return { apps, published, failing, events, failures, refresh, publish, unpublish }
 }
 
 /** Keeps the list current while the window is visible. */

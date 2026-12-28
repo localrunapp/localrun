@@ -9,6 +9,7 @@ use tokio::net::{TcpListener, TcpStream, UdpSocket};
 use tokio::task::{JoinHandle, JoinSet};
 use tokio::time::timeout;
 
+use crate::health::Probe;
 use crate::lock;
 use crate::traffic::Counter;
 
@@ -24,7 +25,11 @@ pub(crate) struct Relay {
 }
 
 impl Relay {
-    pub async fn tcp(app: SocketAddr, counter: Arc<Counter>) -> io::Result<Self> {
+    pub async fn tcp(
+        app: SocketAddr,
+        counter: Arc<Counter>,
+        probe: Arc<Probe>,
+    ) -> io::Result<Self> {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?;
         let address = listener.local_addr()?;
         let task = tokio::spawn(async move {
@@ -33,7 +38,7 @@ impl Relay {
                 tokio::select! {
                     accepted = listener.accept() => {
                         if let Ok((visitor, _)) = accepted {
-                            connections.spawn(connect(visitor, app, counter.clone()));
+                            connections.spawn(connect(visitor, app, counter.clone(), probe.clone()));
                         }
                     }
                     Some(_) = connections.join_next() => {}
@@ -43,7 +48,11 @@ impl Relay {
         Ok(Self { address, task })
     }
 
-    pub async fn udp(app: SocketAddr, counter: Arc<Counter>) -> io::Result<Self> {
+    pub async fn udp(
+        app: SocketAddr,
+        counter: Arc<Counter>,
+        probe: Arc<Probe>,
+    ) -> io::Result<Self> {
         let socket = Arc::new(UdpSocket::bind((Ipv4Addr::LOCALHOST, 0)).await?);
         let address = socket.local_addr()?;
         let task = tokio::spawn(async move {
@@ -55,6 +64,10 @@ impl Relay {
                     // Windows reports here that an earlier answer did not arrive
                     received = socket.recv_from(&mut buffer) => {
                         let Ok((length, visitor)) = received else { continue };
+                        if buffer[..length] == *probe.key.as_bytes() {
+                            let _ = socket.send_to(&buffer[..length], visitor).await;
+                            continue;
+                        }
                         let known = lock(&visitors).get(&visitor).cloned();
                         let to_app = match known {
                             Some(to_app) => to_app,
@@ -93,7 +106,20 @@ impl Drop for Relay {
 
 type Visitors = Arc<Mutex<HashMap<SocketAddr, Arc<UdpSocket>>>>;
 
-async fn connect(mut visitor: TcpStream, app: SocketAddr, counter: Arc<Counter>) {
+async fn connect(
+    mut visitor: TcpStream,
+    app: SocketAddr,
+    counter: Arc<Counter>,
+    probe: Arc<Probe>,
+) {
+    if probe.sent(&visitor).await {
+        // Read first, or closing would lose the answer
+        let mut key = vec![0; probe.key.len()];
+        if visitor.read_exact(&mut key).await.is_ok() {
+            let _ = visitor.write_all(&key).await;
+        }
+        return;
+    }
     counter.connection();
     let Ok(mut app) = TcpStream::connect(app).await else {
         counter.failure();
@@ -193,7 +219,9 @@ mod tests {
                 .unwrap();
         });
         let counter = Arc::new(Counter::default());
-        let relay = Relay::tcp(address, counter.clone()).await.unwrap();
+        let relay = Relay::tcp(address, counter.clone(), Arc::new(Probe::new()))
+            .await
+            .unwrap();
         let mut stream = TcpStream::connect(relay.address).await.unwrap();
         stream.write_all(b"hello").await.unwrap();
         // The app answers after the visitor stops talking
@@ -215,7 +243,9 @@ mod tests {
             }
         });
         let counter = Arc::new(Counter::default());
-        let relay = Relay::udp(address, counter.clone()).await.unwrap();
+        let relay = Relay::udp(address, counter.clone(), Arc::new(Probe::new()))
+            .await
+            .unwrap();
         let mut visitors = Vec::new();
         for _ in 0..2 {
             let visitor = UdpSocket::bind("127.0.0.1:0").await.unwrap();

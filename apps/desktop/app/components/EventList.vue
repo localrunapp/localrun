@@ -4,7 +4,7 @@ const { t, locale } = useI18n()
 const errorText = useErrorText()
 
 const time = computed(() => new Intl.DateTimeFormat(locale.value, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }))
-const color = { published: 'text-primary', closed: 'text-toned', failed: 'text-error', lost: 'text-error' }
+const color = { published: 'text-primary', closed: 'text-toned', failed: 'text-error', lost: 'text-error', down: 'text-error', up: 'text-primary' }
 </script>
 
 <template>

@@ -59,6 +59,11 @@ El panel hace lo mismo que la terminal: apps agrupadas por máquina, cada una co
   dispositivos. Queda 30 días en un archivo SQLite de este equipo (`traffic.db`), por app y puerto: por minuto el último día y por
   hora los anteriores. No guarda los parámetros de las direcciones, que suelen traer secretos, ni las IP: solo una huella que sirve
   para contar visitantes. La página Tráfico suma todas las apps.
+- **Revisión:** LocalRun mira cada 10 segundos si la app responde y cada minuto visita su dirección pública, saliendo a internet y
+  volviendo por el túnel. Así distingue si falla la app, el nombre o el túnel, y lo confirma antes de avisar. El proxy reconoce esa
+  visita por una clave: no llega a la app ni cuenta como tráfico. Con ngrok la visita es cada 30 minutos, para no gastar la cuota de
+  su plan gratis. TLS no se revisa, porque el certificado es de la app, ni las direcciones con un inicio de sesión delante. Si el
+  DNS del equipo no conoce el nombre, pregunta a 1.1.1.1.
 - **Proveedores:** una o más cuentas de Cloudflare, cada una con un token. Una app puede tener una dirección fija en un dominio
   de esas cuentas. LocalRun nunca reemplaza un registro DNS que no creó, y al soltar una dirección borra solo su registro y su
   túnel. Los tokens quedan en un archivo que solo el usuario puede leer.

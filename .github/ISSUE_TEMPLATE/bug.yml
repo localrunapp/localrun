@@ -17,12 +17,12 @@ body:
   - type: input
     id: environment
     attributes:
-      label: Operating system, Docker version and LocalRun commit
+      label: Operating system and LocalRun version
     validations:
       required: true
   - type: textarea
     id: logs
     attributes:
       label: Logs
-      description: "Output of `docker compose logs --tail 100 portal`. Remove tokens and public addresses first."
+      description: "What Activity shows in the app or, in the Docker panel, the output of `docker compose logs --tail 100 portal`. Remove tokens and public addresses first."
       render: text

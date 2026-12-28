@@ -6,24 +6,11 @@ const copy = useSiteCopy()
 <template>
   <div class="not-prose">
     <UContainer class="pb-16 pt-14 md:pt-24">
-      <div class="grid items-end gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
-        <div>
-          <h1 class="max-w-[14ch] text-balance text-5xl font-extrabold leading-[1.02] tracking-[-0.035em] text-highlighted md:text-7xl">
-            {{ copy.hero.title }}
-          </h1>
-          <p class="mt-6 max-w-[56ch] text-lg leading-relaxed text-toned">{{ copy.hero.text }}</p>
-          <div class="mt-8 flex flex-wrap gap-3">
-            <UButton :to="localePath('/getting-started/first-tunnel')" size="xl">{{ copy.hero.primary }}</UButton>
-            <UButton :to="REPO_URL" target="_blank" size="xl" color="neutral" variant="outline" icon="i-simple-icons-github">
-              {{ copy.hero.secondary }}
-            </UButton>
-          </div>
-        </div>
-        <div class="min-w-0">
-          <InstallCommand />
-          <p class="mt-3 text-sm text-muted">{{ copy.hero.requirement }}</p>
-        </div>
-      </div>
+      <h1 class="max-w-[14ch] text-balance text-5xl font-extrabold leading-[1.02] tracking-[-0.035em] text-highlighted md:text-7xl">
+        {{ copy.hero.title }}
+      </h1>
+      <p class="mt-6 max-w-[56ch] text-lg leading-relaxed text-toned">{{ copy.hero.text }}</p>
+      <DownloadApp class="mt-8" />
     </UContainer>
 
     <div class="border-y border-default bg-muted">
@@ -35,8 +22,8 @@ const copy = useSiteCopy()
     <UContainer class="py-16 md:py-24">
       <div class="overflow-hidden rounded-lg ring-1 ring-default">
       <UColorModeImage
-        light="/screenshots/tunnels-light.webp"
-        dark="/screenshots/tunnels-dark.webp"
+        light="/screenshots/apps-light.webp"
+        dark="/screenshots/apps-dark.webp"
         :alt="copy.screenshot"
         width="1600"
         height="900"
@@ -55,13 +42,13 @@ const copy = useSiteCopy()
       </div>
     </UContainer>
 
-    <div class="bg-zinc-950 text-zinc-300">
+    <div class="bg-(--ink) text-zinc-300">
       <UContainer class="py-16 md:py-24">
         <h2 class="text-3xl font-bold tracking-tight text-white md:text-4xl">{{ copy.status.title }}</h2>
         <p class="mt-4 max-w-[56ch]">{{ copy.status.text }}</p>
         <div class="mt-10 grid gap-10 md:grid-cols-3">
           <div v-for="(column, index) in copy.status.columns" :key="column.name">
-            <h3 class="border-b-2 pb-3 font-semibold text-white" :class="['border-blue-500', 'border-zinc-500', 'border-dashed border-zinc-600'][index]">
+            <h3 class="border-b-2 pb-3 font-semibold text-white" :class="['border-(--color-signal-400)', 'border-zinc-500', 'border-dashed border-zinc-600'][index]">
               {{ column.name }}
             </h3>
             <ul class="mt-4 space-y-2.5">
@@ -69,7 +56,7 @@ const copy = useSiteCopy()
             </ul>
           </div>
         </div>
-        <NuxtLink :to="localePath('/project/roadmap')" class="mt-10 inline-block font-medium text-white underline underline-offset-4 hover:text-blue-300">
+        <NuxtLink :to="localePath('/project/roadmap')" class="mt-10 inline-block font-medium text-white underline underline-offset-4 hover:text-(--color-signal-300)">
           {{ copy.status.link }}
         </NuxtLink>
       </UContainer>
@@ -87,7 +74,7 @@ const copy = useSiteCopy()
       <section class="min-w-0">
         <h2 class="text-3xl font-bold tracking-tight text-highlighted">{{ copy.closing.title }}</h2>
         <p class="mb-6 mt-4 text-toned">{{ copy.closing.text }}</p>
-        <InstallCommand />
+        <DownloadApp />
       </section>
     </UContainer>
   </div>

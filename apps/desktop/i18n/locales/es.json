@@ -1,0 +1,268 @@
+{
+  "nav": {
+    "apps": "Apps",
+    "activity": "Actividad",
+    "settings": "Ajustes",
+    "providers": "Proveedores",
+    "traffic": "Tráfico"
+  },
+  "apps": {
+    "search": "Buscar",
+    "public": "{n} dirección pública | {n} direcciones públicas",
+    "nothingPublic": "Nada público",
+    "empty": "No hay apps corriendo",
+    "emptyText": "Inicia una en este equipo o en Docker y aparecerá aquí.",
+    "noMatch": "Ninguna app coincide con tu búsqueda",
+    "failing": "{n} no funciona | {n} no funcionan"
+  },
+  "app": {
+    "toggle": "Publicar {name}",
+    "details": "Detalle de {name}",
+    "open": "Abrir {address}",
+    "copy": "Copiar dirección",
+    "copied": "Dirección copiada",
+    "qr": "Mostrar código QR",
+    "qrLabel": "Código QR de {address}",
+    "opening": "Abriendo el túnel…",
+    "failed": "No se pudo publicar.",
+    "private": "No es pública",
+    "stopped": "Detenida",
+    "privateHost": "No es pública: {host}",
+    "reopening": "Reconectando…"
+  },
+  "details": {
+    "publish": "Publicar",
+    "unpublish": "Cerrar el túnel",
+    "open": "Abrir",
+    "openLocal": "Abrir en local",
+    "image": "Imagen",
+    "program": "Programa",
+    "folder": "Carpeta",
+    "process": "Proceso",
+    "memory": "Memoria",
+    "cpu": "CPU",
+    "openFolder": "Abrir carpeta",
+    "back": "Volver a las apps",
+    "gone": "Ninguna app responde ahora en el puerto {port}."
+  },
+  "port": {
+    "action": "Otro puerto",
+    "title": "Publicar otro puerto",
+    "text": "Para una app que no aparece en la lista.",
+    "label": "Puerto",
+    "invalid": "Escribe un número entre 1 y 65535.",
+    "used": "Ese puerto ya está publicado."
+  },
+  "event": {
+    "published": "Publicada",
+    "closed": "Cerrada",
+    "failed": "No se pudo abrir",
+    "lost": "El túnel se cerró solo",
+    "byAgent": "por un agente",
+    "down": "Dejó de funcionar",
+    "up": "Volvió a funcionar",
+    "reopened": "Reconectada"
+  },
+  "activity": {
+    "empty": "Aún no hay nada. Aquí verás los túneles que se abren y se cierran."
+  },
+  "copy": {
+    "done": "Copiado",
+    "failed": "No se pudo copiar",
+    "code": "Copiar"
+  },
+  "settings": {
+    "general": "General",
+    "login": "Abrir al iniciar sesión",
+    "loginText": "Queda en la barra de menú, sin abrir la ventana.",
+    "loginFailed": "No se pudo cambiar",
+    "theme": "Tema",
+    "system": "Igual que el sistema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "language": "Idioma",
+    "version": "Versión",
+    "awake": "Mantener despierto mientras haya túneles",
+    "awakeText": "La pantalla se puede apagar, pero el equipo no se duerme solo. Gasta más batería, y al cerrar la tapa se duerme igual.",
+    "awakeNow": "Activo ahora.",
+    "awakeLater": "Empezará cuando publiques una app.",
+    "awakeFailed": "El sistema no lo permitió."
+  },
+  "address": {
+    "random": "Aleatoria (trycloudflare.com)",
+    "domain": "Dirección",
+    "name": "Nombre",
+    "placeholder": "tienda",
+    "save": "Guardar",
+    "noAccounts": "Cada vez tendrá una dirección aleatoria. Para usar siempre la misma,",
+    "connect": "conecta tu dominio"
+  },
+  "traffic": {
+    "requests": "Peticiones",
+    "visitors": "Visitantes",
+    "time": "Tiempo medio",
+    "sent": "Datos enviados",
+    "errors": "Errores",
+    "requestCount": "sin peticiones | {count} petición | {count} peticiones",
+    "now": "ahora",
+    "highest": "Máximo: {count}",
+    "paths": "Rutas",
+    "countries": "Países",
+    "devices": "Dispositivos",
+    "statuses": "Respuestas",
+    "phone": "Teléfonos",
+    "computer": "Computadores",
+    "program": "Programas",
+    "recent": "Últimas peticiones",
+    "at": "Hora",
+    "method": "Método",
+    "path": "Ruta",
+    "status": "Respuesta",
+    "empty": {
+      "hour": "Sin tráfico en la última hora",
+      "day": "Sin tráfico en las últimas 24 horas",
+      "week": "Sin tráfico en los últimos 7 días",
+      "month": "Sin tráfico en los últimos 30 días"
+    },
+    "emptyLive": "Abre la dirección pública y aquí verás las visitas.",
+    "emptyPrivate": "Publica la app para ver quién la visita. LocalRun cuenta lo que llega por el túnel, no lo que abres en este equipo.",
+    "unknown": "Desconocido",
+    "connections": "Conexiones",
+    "received": "Datos recibidos",
+    "period": "Período",
+    "app": "App",
+    "today": "hoy",
+    "connectionCount": "sin conexiones | {count} conexión | {count} conexiones",
+    "kept": "LocalRun guarda los últimos 30 días en este equipo."
+  },
+  "providers": {
+    "emptyText": "Conecta tu cuenta y dale a cada app una dirección que no cambia, como tienda.tu-dominio.com.",
+    "ready": "Direcciones aleatorias sin cuenta, listas para usar.",
+    "missing": "Falta cloudflared. Instálalo para publicar apps:",
+    "remove": "Desconectar",
+    "cancel": "Cancelar",
+    "removeTitle": "¿Desconectar {name}?",
+    "removeText": "LocalRun olvida el token y borra de Cloudflare las direcciones que creó.",
+    "left": "Borra tú estas direcciones en Cloudflare",
+    "ngrok": "Conecta tu cuenta gratis para publicar HTTP y TCP con ngrok.",
+    "pinggy": "Listo sin cuenta: HTTP, TCP, TLS y UDP durante 60 minutos. Con Pinggy Pro no se cierra.",
+    "connected": "Cuenta conectada.",
+    "removeName": "Desconectar {name}",
+    "offers": "Qué puede publicar cada uno",
+    "checked": "Planes revisados en diciembre de 2026. Cada proveedor puede cambiarlos."
+  },
+  "connect": {
+    "title": "Conectar {name}",
+    "text": "Para apps con una dirección en tus propios dominios.",
+    "create": "Crea un token con estos permisos:",
+    "openPage": "Crearlo en Cloudflare",
+    "token": "Token",
+    "stored": "Se guarda en este equipo, en un archivo que solo tu usuario puede leer.",
+    "submit": "Conectar",
+    "find": "Ver mi token en {name}",
+    "ngrok": "Copia el authtoken de tu cuenta.",
+    "pinggy": "Copia el token de tu plan Pinggy Pro."
+  },
+  "mcp": {
+    "enable": "Permitir que agentes de IA usen LocalRun",
+    "enableText": "Solo desde este equipo y con un token.",
+    "connect": "Conecta tu agente",
+    "terminal": "Ejecútalo en la terminal:",
+    "renew": "Cambiar el token",
+    "renewText": "Los agentes que conectaste necesitarán el nuevo.",
+    "renewed": "Token cambiado",
+    "tools": "Qué pueden hacer",
+    "asks": "Te pregunta antes",
+    "list_apps": "Ver las apps y sus direcciones",
+    "app_traffic": "Ver el tráfico de una app",
+    "unpublish_app": "Cerrar una dirección pública",
+    "publish_app": "Publicar una app en internet",
+    "all_traffic": "Ver el tráfico de todas las apps",
+    "publish_options": "Ver qué protocolos y planes hay"
+  },
+  "approval": {
+    "title": "Un agente quiere publicar {app}",
+    "text": "Cualquiera con la dirección podrá abrirla.",
+    "random": "dirección aleatoria",
+    "deny": "No publicar"
+  },
+  "error": {
+    "missing": "Falta cloudflared. En Proveedores verás cómo instalarlo.",
+    "slow": "{provider} tardó demasiado en responder. Inténtalo de nuevo.",
+    "offline": "No hay conexión con Cloudflare.",
+    "noApp": "Ninguna app responde en el puerto {port}.",
+    "portBusy": "Otro programa usa el puerto {port}.",
+    "notToken": "Eso no es un token de Cloudflare.",
+    "badToken": "Cloudflare no acepta ese token.",
+    "noDomains": "Ese token no ve ningún dominio. Le falta el permiso Zone: Read.",
+    "permission": "A ese token le falta el permiso {permission}.",
+    "taken": "{host} ya está en uso en Cloudflare. Elige otro nombre.",
+    "repeated": "{host} ya es la dirección del puerto {port}.",
+    "inUse": "{host} está pública. Cierra su túnel primero.",
+    "badName": "Usa solo letras, números y guiones.",
+    "missingPinggy": "Falta el programa de Pinggy. Con Node: npm install -g pinggy",
+    "noNgrok": "Conecta primero tu cuenta de ngrok, en Proveedores.",
+    "notOffered": "Ese proveedor no ofrece ese protocolo.",
+    "invalidToken": "Eso no es un token válido.",
+    "ngrokAddress": "Eso no es una dirección de ngrok.",
+    "ngrokToken": "ngrok no acepta ese token.",
+    "ngrokCard": "ngrok pide registrar una tarjeta en tu cuenta para usar TCP.",
+    "ngrokSessions": "Tu plan de ngrok no permite más conexiones a la vez.",
+    "ngrokLimit": "Llegaste al límite mensual de tu plan de ngrok.",
+    "app": "La app no responde",
+    "name": "La dirección no existe en internet",
+    "tunnel": "La dirección no responde desde internet"
+  },
+  "period": {
+    "hour": "Hora",
+    "day": "Día",
+    "week": "Semana",
+    "month": "Mes"
+  },
+  "plan": {
+    "free": "gratis",
+    "hour": "gratis, 60 minutos",
+    "account": "gratis con cuenta",
+    "card": "gratis, pide tarjeta",
+    "paid": "plan de pago",
+    "unavailable": "no disponible"
+  },
+  "protocol": {
+    "http": "páginas y APIs",
+    "tcp": "SSH, bases de datos",
+    "tls": "con tu certificado",
+    "udp": "juegos, voz"
+  },
+  "way": {
+    "protocol": "Protocolo",
+    "provider": "Proveedor",
+    "address": "Dirección reservada (opcional)",
+    "addressPlaceholder": "tienda.ngrok.app"
+  },
+  "notice": {
+    "cloudflare": {
+      "http": "Gratis.",
+      "tcp": "Cada visitante tendría que instalar cloudflared. Las direcciones TCP abiertas de Cloudflare (Spectrum) son de pago y LocalRun no las usa.",
+      "tls": "Cloudflare siempre abre el cifrado en sus servidores, así que tu app no puede usar su propio certificado.",
+      "udp": "Cloudflare solo publica UDP con Spectrum, en su plan Enterprise. LocalRun no lo usa."
+    },
+    "ngrok": {
+      "http": "Gratis con cuenta: 1 GB y 20.000 peticiones al mes. Los visitantes ven un aviso de ngrok antes de tu página; se quita con un plan de pago, desde US$10 al mes.",
+      "tcp": "ngrok pide registrar una tarjeta aunque uses el plan gratis. Una dirección que no cambie necesita un plan de pago, desde US$10 al mes.",
+      "tls": "Necesitas un plan de pago de ngrok.",
+      "udp": "ngrok no ofrece UDP."
+    },
+    "pinggy": "Gratis y sin cuenta, pero se cierra a los 60 minutos y la dirección muestra tu IP pública. Con Pinggy Pro, que es de pago, no se cierra.",
+    "pinggyPro": "Usa tu plan de pago Pinggy Pro. No se cierra a los 60 minutos.",
+    "pinggyProgram": "Para UDP falta el programa de Pinggy, que usa Node:",
+    "connect": "Conecta tu cuenta de {name}"
+  },
+  "health": {
+    "checking": "Revisando",
+    "works": "Funciona",
+    "unknown": "Sin revisar",
+    "since": "conectada hace {time}",
+    "closes": "se cierra en {time}",
+    "checked": "Revisada hace {time}"
+  }
+}

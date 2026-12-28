@@ -12,7 +12,7 @@ const links = computed(() => [
 ])
 
 const split = computed(() => route.path === '/')
-const actionClass = computed(() => split.value ? 'lg:text-white lg:hover:bg-white/15 lg:focus-visible:ring-white' : '')
+const actionClass = computed(() => split.value ? 'lg:text-on-internet lg:hover:bg-on-internet/10 lg:focus-visible:ring-on-internet' : '')
 const otherLocale = computed(() => locales.value.find(({ code }) => code !== locale.value)!)
 const isDark = computed(() => colorMode.value === 'dark')
 

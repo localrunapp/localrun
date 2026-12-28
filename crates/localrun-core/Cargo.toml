@@ -1,0 +1,23 @@
+[package]
+name = "localrun-core"
+description = "Finds the apps running on this machine and publishes them"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[dependencies]
+bytes = "1"
+dirs = "6"
+http-body-util = "0.1"
+hyper = { version = "1", features = ["client", "http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+listeners = "0.6"
+ngrok = { version = "0.19", default-features = false, features = ["ring"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "native-tls", "query"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde.workspace = true
+serde_json.workspace = true
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+tokio.workspace = true
+url = "2"

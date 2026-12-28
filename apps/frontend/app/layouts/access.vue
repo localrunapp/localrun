@@ -11,9 +11,9 @@ const { t } = useI18n()
       </div>
     </main>
     <aside class="hidden items-center lg:flex" aria-hidden="true">
-      <div class="wire flex-1 text-white" data-live="true" />
-      <p class="px-6 font-mono text-lg text-white">{{ t('access.address') }}</p>
-      <div class="wire flex-1 text-white" data-live="true" />
+      <div class="wire flex-1 text-on-internet" data-live="true" />
+      <p class="px-6 font-mono text-lg text-on-internet">{{ t('access.address') }}</p>
+      <div class="wire flex-1 text-on-internet" data-live="true" />
     </aside>
   </div>
 </template>

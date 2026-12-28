@@ -1,0 +1,268 @@
+{
+  "nav": {
+    "apps": "Apps",
+    "activity": "Activity",
+    "settings": "Settings",
+    "providers": "Providers",
+    "traffic": "Traffic"
+  },
+  "apps": {
+    "search": "Search",
+    "public": "{n} public address | {n} public addresses",
+    "nothingPublic": "Nothing public",
+    "empty": "No apps running",
+    "emptyText": "Start one on this computer or in Docker and it will show up here.",
+    "noMatch": "No app matches your search",
+    "failing": "{n} not working | {n} not working"
+  },
+  "app": {
+    "toggle": "Publish {name}",
+    "details": "Details of {name}",
+    "open": "Open {address}",
+    "copy": "Copy address",
+    "copied": "Address copied",
+    "qr": "Show QR code",
+    "qrLabel": "QR code of {address}",
+    "opening": "Opening the tunnel…",
+    "failed": "Could not publish it.",
+    "private": "Not public",
+    "stopped": "Stopped",
+    "privateHost": "Not public: {host}",
+    "reopening": "Reconnecting…"
+  },
+  "details": {
+    "publish": "Publish",
+    "unpublish": "Close the tunnel",
+    "open": "Open",
+    "openLocal": "Open locally",
+    "image": "Image",
+    "program": "Program",
+    "folder": "Folder",
+    "process": "Process",
+    "memory": "Memory",
+    "cpu": "CPU",
+    "openFolder": "Open folder",
+    "back": "Back to the apps",
+    "gone": "No app answers on port {port} now."
+  },
+  "port": {
+    "action": "Another port",
+    "title": "Publish another port",
+    "text": "For an app that is not in the list.",
+    "label": "Port",
+    "invalid": "Type a number between 1 and 65535.",
+    "used": "That port is already published."
+  },
+  "event": {
+    "published": "Published",
+    "closed": "Closed",
+    "failed": "Could not open",
+    "lost": "The tunnel closed by itself",
+    "byAgent": "by an agent",
+    "down": "Stopped working",
+    "up": "Works again",
+    "reopened": "Reconnected"
+  },
+  "activity": {
+    "empty": "Nothing yet. Tunnels that open and close will show up here."
+  },
+  "copy": {
+    "done": "Copied",
+    "failed": "Could not copy",
+    "code": "Copy"
+  },
+  "settings": {
+    "general": "General",
+    "login": "Open at login",
+    "loginText": "It stays in the menu bar, without opening the window.",
+    "loginFailed": "Could not change it",
+    "theme": "Theme",
+    "system": "Same as the system",
+    "light": "Light",
+    "dark": "Dark",
+    "language": "Language",
+    "version": "Version",
+    "awake": "Keep awake while there are tunnels",
+    "awakeText": "The screen can turn off, but the computer does not go to sleep by itself. It uses more battery, and closing the lid still puts it to sleep.",
+    "awakeNow": "Active now.",
+    "awakeLater": "It will start when you publish an app.",
+    "awakeFailed": "The system did not allow it."
+  },
+  "address": {
+    "random": "Random (trycloudflare.com)",
+    "domain": "Address",
+    "name": "Name",
+    "placeholder": "shop",
+    "save": "Save",
+    "noAccounts": "It will get a random address each time. To keep the same one,",
+    "connect": "connect your domain"
+  },
+  "traffic": {
+    "requests": "Requests",
+    "visitors": "Visitors",
+    "time": "Average time",
+    "sent": "Data sent",
+    "errors": "Errors",
+    "requestCount": "no requests | {count} request | {count} requests",
+    "now": "now",
+    "highest": "Highest: {count}",
+    "paths": "Paths",
+    "countries": "Countries",
+    "devices": "Devices",
+    "statuses": "Answers",
+    "phone": "Phones",
+    "computer": "Computers",
+    "program": "Programs",
+    "recent": "Latest requests",
+    "at": "Time",
+    "method": "Method",
+    "path": "Path",
+    "status": "Answer",
+    "empty": {
+      "hour": "No traffic in the last hour",
+      "day": "No traffic in the last 24 hours",
+      "week": "No traffic in the last 7 days",
+      "month": "No traffic in the last 30 days"
+    },
+    "emptyLive": "Open the public address, and the visits will show up here.",
+    "emptyPrivate": "Publish the app to see who visits it. LocalRun counts what comes through the tunnel, not what you open on this computer.",
+    "unknown": "Unknown",
+    "connections": "Connections",
+    "received": "Data received",
+    "period": "Period",
+    "app": "App",
+    "today": "today",
+    "connectionCount": "no connections | {count} connection | {count} connections",
+    "kept": "LocalRun keeps the last 30 days on this computer."
+  },
+  "providers": {
+    "emptyText": "Connect your account and give each app an address that does not change, such as shop.your-domain.com.",
+    "ready": "Random addresses without an account, ready to use.",
+    "missing": "cloudflared is missing. Install it to publish apps:",
+    "remove": "Disconnect",
+    "cancel": "Cancel",
+    "removeTitle": "Disconnect {name}?",
+    "removeText": "LocalRun forgets the token, and deletes from Cloudflare the addresses that it created.",
+    "left": "Delete these addresses in Cloudflare yourself",
+    "ngrok": "Connect your free account to publish HTTP and TCP with ngrok.",
+    "pinggy": "Ready without an account: HTTP, TCP, TLS and UDP for 60 minutes. With Pinggy Pro it does not close.",
+    "connected": "Account connected.",
+    "removeName": "Disconnect {name}",
+    "offers": "What each one can publish",
+    "checked": "Plans checked in December 2026. Each provider can change them."
+  },
+  "connect": {
+    "title": "Connect {name}",
+    "text": "For apps with an address in your own domains.",
+    "create": "Create a token with these permissions:",
+    "openPage": "Create it in Cloudflare",
+    "token": "Token",
+    "stored": "It is kept on this computer, in a file that only your user can read.",
+    "submit": "Connect",
+    "find": "See my token in {name}",
+    "ngrok": "Copy the authtoken of your account.",
+    "pinggy": "Copy the token of your Pinggy Pro plan."
+  },
+  "mcp": {
+    "enable": "Let AI agents use LocalRun",
+    "enableText": "Only from this computer, and with a token.",
+    "connect": "Connect your agent",
+    "terminal": "Run it in the terminal:",
+    "renew": "Change the token",
+    "renewText": "The agents you connected will need the new one.",
+    "renewed": "Token changed",
+    "tools": "What they can do",
+    "asks": "Asks you first",
+    "list_apps": "See the apps and their addresses",
+    "app_traffic": "See the traffic of an app",
+    "unpublish_app": "Close a public address",
+    "publish_app": "Publish an app on the internet",
+    "all_traffic": "See the traffic of every app",
+    "publish_options": "See the protocols and plans available"
+  },
+  "approval": {
+    "title": "An agent wants to publish {app}",
+    "text": "Anyone with the address will be able to open it.",
+    "random": "random address",
+    "deny": "Do not publish"
+  },
+  "error": {
+    "missing": "cloudflared is missing. Providers shows how to install it.",
+    "slow": "{provider} took too long to answer. Try again.",
+    "offline": "There is no connection with Cloudflare.",
+    "noApp": "No app answers on port {port}.",
+    "portBusy": "Another program uses port {port}.",
+    "notToken": "That is not a Cloudflare token.",
+    "badToken": "Cloudflare does not accept that token.",
+    "noDomains": "That token does not see any domain. It needs the permission Zone: Read.",
+    "permission": "That token needs the permission {permission}.",
+    "taken": "{host} is already in use in Cloudflare. Choose another name.",
+    "repeated": "{host} is already the address of port {port}.",
+    "inUse": "{host} is public. Close its tunnel first.",
+    "badName": "Use only letters, numbers and hyphens.",
+    "missingPinggy": "The Pinggy program is missing. With Node: npm install -g pinggy",
+    "noNgrok": "Connect your ngrok account first, in Providers.",
+    "notOffered": "That provider does not offer that protocol.",
+    "invalidToken": "That is not a valid token.",
+    "ngrokAddress": "That is not an address of ngrok.",
+    "ngrokToken": "ngrok does not accept that token.",
+    "ngrokCard": "ngrok asks for a payment card in your account to use TCP.",
+    "ngrokSessions": "Your ngrok plan does not allow more connections at once.",
+    "ngrokLimit": "You reached the monthly limit of your ngrok plan.",
+    "app": "The app does not answer",
+    "name": "The address does not exist on the internet",
+    "tunnel": "The address does not answer from the internet"
+  },
+  "period": {
+    "hour": "Hour",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month"
+  },
+  "plan": {
+    "free": "free",
+    "hour": "free, 60 minutes",
+    "account": "free with an account",
+    "card": "free, asks for a card",
+    "paid": "paid plan",
+    "unavailable": "not available"
+  },
+  "protocol": {
+    "http": "pages and APIs",
+    "tcp": "SSH, databases",
+    "tls": "with your certificate",
+    "udp": "games, voice"
+  },
+  "way": {
+    "protocol": "Protocol",
+    "provider": "Provider",
+    "address": "Reserved address (optional)",
+    "addressPlaceholder": "shop.ngrok.app"
+  },
+  "notice": {
+    "cloudflare": {
+      "http": "Free.",
+      "tcp": "Every visitor would have to install cloudflared. The open TCP addresses of Cloudflare (Spectrum) are paid, and LocalRun does not use them.",
+      "tls": "Cloudflare always opens the encryption in its servers, so your app cannot use its own certificate.",
+      "udp": "Cloudflare only publishes UDP with Spectrum, in its Enterprise plan. LocalRun does not use it."
+    },
+    "ngrok": {
+      "http": "Free with an account: 1 GB and 20,000 requests a month. Visitors see a notice from ngrok before your page; a paid plan removes it, from US$10 a month.",
+      "tcp": "ngrok asks for a payment card even in its free plan. An address that does not change needs a paid plan, from US$10 a month.",
+      "tls": "You need a paid plan of ngrok.",
+      "udp": "ngrok does not offer UDP."
+    },
+    "pinggy": "Free without an account, but it closes after 60 minutes and the address shows your public IP. With Pinggy Pro, which is paid, it does not close.",
+    "pinggyPro": "Uses your paid Pinggy Pro plan. It does not close after 60 minutes.",
+    "pinggyProgram": "UDP needs the Pinggy program, which uses Node:",
+    "connect": "Connect your {name} account"
+  },
+  "health": {
+    "checking": "Checking",
+    "works": "Works",
+    "unknown": "Not checked",
+    "since": "connected for {time}",
+    "closes": "closes in {time}",
+    "checked": "Checked {time} ago"
+  }
+}

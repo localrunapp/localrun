@@ -17,7 +17,7 @@ const terminal = new Terminal({
   cursorBlink: true,
   fontFamily: '"JetBrains Mono", ui-monospace, monospace',
   fontSize: 14,
-  theme: { background: '#09090b', foreground: '#f4f4f5', cursor: '#8391ff', selectionBackground: '#1a2aab' },
+  theme: { background: '#191a1e', foreground: '#f4f4f5', cursor: '#8ec3da', selectionBackground: '#22546a' },
 })
 const fit = new FitAddon()
 terminal.loadAddon(fit)
@@ -60,7 +60,7 @@ onBeforeUnmount(() => {
         {{ !connected ? t('terminal.connecting') : agentOnline ? t('terminal.connected') : t('terminal.noAgent') }}
       </p>
     </div>
-    <div class="min-h-0 flex-1 rounded-md bg-zinc-950 p-3">
+    <div class="min-h-0 flex-1 rounded-md bg-ink p-3">
       <div ref="screen" class="h-full" />
     </div>
   </div>

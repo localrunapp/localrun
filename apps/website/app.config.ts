@@ -1,11 +1,11 @@
 export default defineAppConfig({
   ui: {
-    colors: { primary: 'blue', neutral: 'zinc' },
+    colors: { primary: 'signal', neutral: 'zinc' },
   },
   seo: {
     titleTemplate: '%s · LocalRun',
     title: 'LocalRun',
-    description: 'Self-hosted tunnel manager for what runs on your machine.',
+    description: 'Give what runs on your computer a public address.',
   },
   header: { title: 'LocalRun' },
   github: {

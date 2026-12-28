@@ -42,7 +42,7 @@ curl -fsSL https://localrun.app/install | sh
 localrun 5173              # internet, y copia el enlace
 localrun 5173 --lan        # solo mi red
 localrun ls                # todas las apps, en todas las máquinas
-localrun link 482-913      # une otra máquina
+localrun login             # une esta máquina a las tuyas
 localrun mcp               # conecta un agente de IA
 ```
 
@@ -63,7 +63,7 @@ El panel hace lo mismo que la terminal: apps agrupadas por máquina, cada una co
   túnel. Los tokens quedan en un archivo que solo el usuario puede leer.
 - **Mi red:** el nodo anuncia `nombre.local` y reenvía a la app. Va sin HTTPS. Usa el puerto 80 si está libre; si no, otro.
 - **Unión:** los nodos se descubren en la red y se unen con un código de un solo uso que vence. Una máquina de otra ubicación se
-  agrega con su dirección de Tailscale; no construimos una VPN.
+  agrega con su dirección de Tailscale o con la [cuenta Pro](2026-12-28-cuenta-pro-design.md); no construimos una VPN.
 - **Datos:** SQLite en la carpeta del usuario. Corre como servicio del sistema, con el usuario, no como administrador.
 
 ## MCP
@@ -72,7 +72,7 @@ Hoy lo sirve la app, por HTTP en `127.0.0.1:47474`, con token y apagado de fábr
 `unpublish_app` y `publish_app`; esta última espera la aprobación en LocalRun. La tabla describe el objetivo.
 
 El agente se conecta a un solo nodo y alcanza las máquinas que ese nodo administra. Transporte: stdio con `localrun mcp`, y HTTP con
-token para agentes remotos.
+token, siempre dentro de la misma máquina.
 
 | Herramienta | Qué hace | Permiso |
 |---|---|---|
@@ -128,6 +128,7 @@ Cada una se puede usar por sí sola.
 4. **MCP**, que alcanza todas las máquinas unidas.
 5. **Botón de Dokploy** en los servidores Linux.
 6. **Windows y Linux de escritorio.**
+7. **Cuenta Pro**, con sus propias etapas.
 
 La app necesita una cuenta de desarrollador de Apple para abrirse sin advertencias. Hasta tenerla se prueba sin firmar.
 
@@ -144,4 +145,3 @@ Catálogo de apps, VPN propia y permisos entre varias personas.
 ## Por resolver
 
 - En Windows, cómo cerrar `cloudflared` si LocalRun muere de golpe.
-- Plan de pago: qué incluye con este modelo.

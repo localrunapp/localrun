@@ -11,6 +11,8 @@ MCP (fase 4), además, un agente de IA puede publicar tu app por ti.
 
 ## Gratis y de pago
 
+> El plan Plus se reemplaza por la [cuenta Pro](2026-12-28-cuenta-pro-design.md). La regla de esta sección sigue vigente.
+
 Regla: **lo que corre en tu máquina es gratis y MIT para siempre; se paga por lo que LocalRun tiene que operar.**
 Seguridad, MCP y proveedores nunca se cobran.
 

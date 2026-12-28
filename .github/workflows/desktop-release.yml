@@ -38,7 +38,7 @@ jobs:
           cache-dependency-path: apps/desktop/pnpm-lock.yaml
       - working-directory: apps/desktop
         run: pnpm install --frozen-lockfile && pnpm build ${{ matrix.args }}
-      - run: mkdir files && find target -path '*release/bundle/*' -type f \( -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) -exec cp {} files/ \;
+      - run: mkdir files && find target -path '*release/bundle/*' -type f -name 'LocalRun*' \( -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) -exec cp {} files/ \;
       - uses: actions/upload-artifact@v4
         with:
           name: files-${{ runner.os }}

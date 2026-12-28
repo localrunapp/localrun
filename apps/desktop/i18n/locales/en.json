@@ -27,7 +27,8 @@
     "failed": "Could not publish it.",
     "private": "Not public",
     "stopped": "Stopped",
-    "privateHost": "Not public: {host}"
+    "privateHost": "Not public: {host}",
+    "reopening": "Reconnecting…"
   },
   "details": {
     "publish": "Publish",
@@ -59,7 +60,8 @@
     "lost": "The tunnel closed by itself",
     "byAgent": "by an agent",
     "down": "Stopped working",
-    "up": "Works again"
+    "up": "Works again",
+    "reopened": "Reconnected"
   },
   "activity": {
     "empty": "Nothing yet. Tunnels that open and close will show up here."

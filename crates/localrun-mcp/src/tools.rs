@@ -187,6 +187,7 @@ fn describe(view: &AppView) -> Value {
         "running": view.running,
         "visibility": view.visibility,
         "url": view.url,
+        "reopening": view.reopening,
         "fixed_address": view.host,
         "protocol": view.protocol,
         "provider": view.provider,

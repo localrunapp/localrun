@@ -12,6 +12,8 @@ export interface App {
   running: boolean
   visibility: 'private' | 'opening' | 'internet'
   url: string | null
+  /** It opens again after it was lost. */
+  reopening: boolean
   /** The address of its own that it has in an account. */
   host: string | null
   provider: Provider
@@ -27,7 +29,7 @@ export interface App {
 export interface TunnelEvent {
   id: number
   at: number
-  kind: 'published' | 'closed' | 'failed' | 'lost' | 'down' | 'up'
+  kind: 'published' | 'closed' | 'failed' | 'lost' | 'down' | 'up' | 'reopened'
   who: 'user' | 'agent'
   app: string
   port: number

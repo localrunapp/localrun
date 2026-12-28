@@ -23,7 +23,7 @@ const actionClass = 'text-on-internet hover:bg-on-internet/10 active:bg-on-inter
       <USwitch
         size="lg"
         :model-value="live || opening"
-        :loading="opening"
+        :loading="opening && !app.reopening"
         :aria-label="t('app.toggle', { name: app.name })"
         @update:model-value="value => value ? publish(app.port) : unpublish(app.port)"
       />
@@ -72,7 +72,7 @@ const actionClass = 'text-on-internet hover:bg-on-internet/10 active:bg-on-inter
       </template>
       <template v-else-if="opening">
         <div class="wire w-8 shrink-0 opacity-40" data-live="true" aria-hidden="true" />
-        <p class="pl-4" role="status">{{ t('app.opening') }}</p>
+        <p class="pl-4" role="status">{{ app.reopening ? t('app.reopening') : t('app.opening') }}</p>
       </template>
       <p v-else-if="failure" role="alert" class="line-clamp-3 pl-6 text-sm [overflow-wrap:anywhere]">
         <strong>{{ t('app.failed') }}</strong> {{ errorText(failure) }}

@@ -217,7 +217,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let engine = Arc::new(Engine::load());
     let history = engine.clone();
     tauri::async_runtime::spawn(async move { history.keep_history().await });
-    tauri::async_runtime::spawn(engine.clone().keep_checked());
+    tauri::async_runtime::spawn(engine.clone().keep_open());
     let handle = app.handle().clone();
     let approvals = Arc::new(Approvals::new(move || {
         let shown = handle.clone();

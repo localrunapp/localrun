@@ -68,7 +68,7 @@ onBeforeUnmount(() => clearInterval(timer))
         />
       </div>
       <div v-else class="border-b border-accented px-6 py-5">
-        <p v-if="app.visibility === 'opening'" class="text-toned">{{ t('app.opening') }}</p>
+        <p v-if="app.visibility === 'opening'" class="text-toned" role="status">{{ app.reopening ? t('app.reopening') : t('app.opening') }}</p>
         <AddressForm v-else :key="`${app.provider} ${app.protocol} ${app.host}`" :app="app" @changed="value => { unsaved = value }" />
         <p v-if="failures[port]" role="alert" class="mt-3 text-error [overflow-wrap:anywhere]">{{ errorText(failures[port]) }}</p>
       </div>

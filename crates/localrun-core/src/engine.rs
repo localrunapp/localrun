@@ -24,6 +24,17 @@ const UNAVAILABLE: &str = "That provider does not offer that protocol";
 const SAVE_EVERY: Duration = Duration::from_secs(30);
 const TIDY_EVERY: u32 = 120;
 const LOOK_EVERY: Duration = Duration::from_secs(1);
+/// Milliseconds between two looks that only happen when the machine was asleep.
+const ASLEEP: u64 = 10_000;
+/// Milliseconds that a tunnel may fail before it is opened again. It doubles each time.
+const FAILING_LIMIT: u64 = 30_000;
+const LIMIT_DOUBLES: u32 = 6;
+/// Providers do not count their limit exactly from when the address arrives.
+const LIMIT_MARGIN: u64 = 2 * 60 * 1000;
+const OFFLINE_WAIT: Duration = Duration::from_secs(3);
+const REOPEN_WAIT: Duration = Duration::from_secs(5);
+const REOPEN_LONGEST_WAIT: Duration = Duration::from_secs(5 * 60);
+const REOPEN_TRIES: u32 = 10;
 /// How long the free tunnels of Pinggy last.
 const HOUR: u64 = 60 * 60 * 1000;
 
@@ -43,6 +54,8 @@ pub struct AppView {
     pub running: bool,
     pub visibility: Visibility,
     pub url: Option<String>,
+    /// It opens again after it was lost.
+    pub reopening: bool,
     /// The address of its own that it has in an account.
     pub host: Option<String>,
     pub provider: Provider,
@@ -68,6 +81,8 @@ pub enum EventKind {
     Down,
     /// Visits reach the app again.
     Up,
+    /// Open again after it was lost, and maybe with another address.
+    Reopened,
 }
 
 /// Who asked for something.
@@ -112,6 +127,24 @@ struct Published {
     limit: Option<u64>,
     probe: Arc<Probe>,
     checkup: Checkup,
+    reopening: bool,
+    /// When visits stopped coming back.
+    failing_since: Option<u64>,
+    /// Times that it was opened again without working.
+    reopened: u32,
+}
+
+impl Published {
+    fn is_over(&self, now: u64) -> bool {
+        self.limit
+            .is_some_and(|limit| now + LIMIT_MARGIN >= self.since + limit)
+    }
+
+    /// Whether the provider had time to connect again and did not.
+    fn is_stuck(&self, now: u64) -> bool {
+        let limit = FAILING_LIMIT << self.reopened.min(LIMIT_DOUBLES);
+        self.failing_since.is_some_and(|since| now >= since + limit)
+    }
 }
 
 /// What counts the traffic.
@@ -165,19 +198,7 @@ impl Engine {
         let detected = self.detector.lock().await.scan().await;
         *lock(&self.detected) = detected.clone();
 
-        let mut published = lock(&self.published);
-        published.retain(|_, entry| {
-            let Some(tunnel) = entry.tunnel.as_ref().filter(|tunnel| !tunnel.is_alive()) else {
-                return true;
-            };
-            self.record(
-                EventKind::Lost,
-                Who::User,
-                &entry.app,
-                Some(tunnel.url.clone()),
-            );
-            false
-        });
+        let published = lock(&self.published);
         let mut views: BTreeMap<u16, AppView> = detected
             .into_iter()
             .map(|app| (app.address.port(), view(app, true)))
@@ -188,6 +209,7 @@ impl Engine {
                 .or_insert_with(|| view(entry.app.clone(), !entry.listed));
             row.url = entry.tunnel.as_ref().map(|tunnel| tunnel.url.clone());
             row.published_at = entry.tunnel.as_ref().map(|_| entry.since);
+            row.reopening = entry.reopening;
             row.closes_at = row
                 .published_at
                 .and_then(|since| Some(since + entry.limit?));
@@ -244,6 +266,9 @@ impl Engine {
                 limit: (plan == Plan::Hour).then_some(HOUR),
                 probe: probe.clone(),
                 checkup: Checkup::new(),
+                reopening: false,
+                failing_since: None,
+                reopened: 0,
             };
             published.insert(port, entry);
         }
@@ -463,8 +488,10 @@ impl Engine {
         };
         if let Some(tunnel) = entry.tunnel {
             tunnel.close().await;
-            self.record(EventKind::Closed, who, &entry.app, None);
+        } else if !entry.reopening {
+            return;
         }
+        self.record(EventKind::Closed, who, &entry.app, None);
     }
 
     /// What happened to the tunnels since LocalRun started, newest first.
@@ -508,14 +535,106 @@ impl Engine {
         }
     }
 
-    /// Visits the public addresses from time to time to know whether they work. It never ends.
-    pub async fn keep_checked(self: Arc<Self>) {
+    /// Visits the public addresses from time to time to know whether they work, and opens again the tunnels that were lost. It
+    /// never ends.
+    pub async fn keep_open(self: Arc<Self>) {
+        let mut last = now();
         loop {
+            if now().saturating_sub(last) > ASLEEP {
+                let mut published = lock(&self.published);
+                published
+                    .values_mut()
+                    .for_each(|entry| entry.checkup.wake());
+            }
+            last = now();
+            for (port, probe, tunnel) in self.lost() {
+                let engine = self.clone();
+                tokio::spawn(async move { engine.reopen(port, probe, tunnel).await });
+            }
             for (port, probe, visits) in self.due() {
                 let engine = self.clone();
                 tokio::spawn(async move { engine.look(port, probe, visits).await });
             }
             tokio::time::sleep(LOOK_EVERY).await;
+        }
+    }
+
+    /// Takes out the tunnels to open again, and forgets the ones that reached the limit of their plan.
+    fn lost(&self) -> Vec<(u16, Arc<Probe>, Tunnel)> {
+        let now = now();
+        let mut lost = Vec::new();
+        lock(&self.published).retain(|port, entry| {
+            let Some(tunnel) = &entry.tunnel else {
+                return true;
+            };
+            if tunnel.is_alive() {
+                // Another address would break the links that were shared, unless this one cannot come back
+                let same = self.accounts.host(*port).is_some();
+                let replaceable = same || entry.way.provider == Provider::Pinggy;
+                if !replaceable || entry.is_over(now) || !entry.is_stuck(now) {
+                    return true;
+                }
+            } else {
+                let url = tunnel.url.clone();
+                self.record(EventKind::Lost, Who::User, &entry.app, Some(url));
+                if entry.is_over(now) {
+                    return false;
+                }
+            }
+            if let Some(tunnel) = entry.tunnel.take() {
+                lost.push((*port, entry.probe.clone(), tunnel));
+            }
+            entry.reopening = true;
+            entry.reopened += 1;
+            entry.failing_since = None;
+            entry.checkup = Checkup::new();
+            true
+        });
+        lost
+    }
+
+    async fn reopen(&self, port: u16, probe: Arc<Probe>, tunnel: Tunnel) {
+        tunnel.close().await;
+        let mut failures = 0;
+        loop {
+            // Someone may have closed it, and even opened it again
+            let wanted = lock(&self.published)
+                .get(&port)
+                .filter(|entry| Arc::ptr_eq(&entry.probe, &probe))
+                .map(|entry| (entry.app.clone(), entry.way.clone()));
+            let Some((app, way)) = wanted else { return };
+            if !health::online().await {
+                tokio::time::sleep(OFFLINE_WAIT).await;
+                continue;
+            }
+            let opened = self.open(&app, &way, probe.clone()).await;
+            let error = {
+                let mut published = lock(&self.published);
+                let entry = published
+                    .get_mut(&port)
+                    .filter(|entry| Arc::ptr_eq(&entry.probe, &probe));
+                let Some(entry) = entry else { return };
+                match opened {
+                    Ok((tunnel, between)) => {
+                        let url = tunnel.url.clone();
+                        entry.tunnel = Some(tunnel);
+                        entry._between = Some(between);
+                        entry.since = now();
+                        entry.reopening = false;
+                        self.record(EventKind::Reopened, Who::User, &app, Some(url));
+                        return;
+                    }
+                    Err(error) => error,
+                }
+            };
+            failures += 1;
+            if failures == REOPEN_TRIES {
+                lock(&self.published).remove(&port);
+                self.record(EventKind::Failed, Who::User, &app, Some(error));
+                return;
+            }
+            let wait = REOPEN_WAIT * 2u32.pow(failures);
+            tokio::time::sleep(wait.min(REOPEN_LONGEST_WAIT)).await;
         }
     }
 
@@ -549,7 +668,18 @@ impl Engine {
             .get_mut(&port)
             .filter(|entry| Arc::ptr_eq(&entry.probe, &probe));
         let Some(entry) = entry else { return };
-        match entry.checkup.finish(found, entry.way.provider) {
+        let change = entry.checkup.finish(found, entry.way.provider);
+        match entry.checkup.health {
+            Some(Health::Name | Health::Tunnel) => {
+                entry.failing_since.get_or_insert_with(now);
+            }
+            Some(Health::Works) => {
+                entry.failing_since = None;
+                entry.reopened = 0;
+            }
+            _ => entry.failing_since = None,
+        }
+        match change {
             Some(Change::Down(reason)) => {
                 self.record(EventKind::Down, Who::User, &entry.app, Some(reason.into()));
             }
@@ -676,6 +806,7 @@ fn view(app: App, running: bool) -> AppView {
         running,
         visibility: Visibility::Private,
         url: None,
+        reopening: false,
         host: None,
         provider: Provider::default(),
         protocol: Protocol::default(),

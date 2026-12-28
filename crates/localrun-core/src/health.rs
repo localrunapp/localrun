@@ -23,11 +23,14 @@ const RESEND_EVERY: Duration = Duration::from_secs(2);
 /// How long a new connection may take to say that it is a check.
 const KEY_TIMEOUT: Duration = Duration::from_secs(1);
 /// By number, because it is for when names do not work.
+const PUBLIC_SERVER: (Ipv4Addr, u16) = (Ipv4Addr::new(1, 1, 1, 1), 443);
 const PUBLIC_DNS: &str = "https://1.1.1.1/dns-query";
 const IPV4_RECORD: u16 = 1;
 
 /// Before believing that something fails.
 const CONFIRM_AFTER: Duration = Duration::from_secs(5);
+/// What the providers may need to connect again after the machine was asleep.
+const WAKING: Duration = Duration::from_secs(30);
 const LOCAL_EVERY: Duration = Duration::from_secs(10);
 const FAILING_EVERY: Duration = Duration::from_secs(15);
 const WORKING_EVERY: Duration = Duration::from_secs(60);
@@ -113,6 +116,8 @@ pub(crate) struct Checkup {
     /// The app is looked at more often than its public address.
     next_visit: Instant,
     doubtful: bool,
+    /// Until then, failing is expected.
+    patient_until: Instant,
 }
 
 #[derive(Debug, PartialEq)]
@@ -129,7 +134,17 @@ impl Checkup {
             next: Some(Instant::now()),
             next_visit: Instant::now(),
             doubtful: false,
+            patient_until: Instant::now(),
         }
+    }
+
+    /// The machine was asleep, so nothing known is certain.
+    pub fn wake(&mut self) {
+        let now = Instant::now();
+        self.next = Some(now);
+        self.next_visit = now;
+        self.patient_until = now + WAKING;
+        self.health = self.health.filter(|health| health.fails());
     }
 
     /// Answers when it is time to check, only once for each check, and whether to visit the public address too.
@@ -148,7 +163,8 @@ impl Checkup {
             return None;
         };
         let failed = self.health.is_some_and(Health::fails);
-        if found.fails() && !failed && !self.doubtful {
+        let unsure = !self.doubtful || now < self.patient_until;
+        if found.fails() && !failed && unsure {
             self.doubtful = true;
             self.next = Some(now + CONFIRM_AFTER);
             return None;
@@ -169,6 +185,12 @@ impl Checkup {
             _ => None,
         }
     }
+}
+
+/// Whether this machine reaches the internet.
+pub(crate) async fn online() -> bool {
+    let connected = timeout(LOCAL_TIMEOUT, TcpStream::connect(PUBLIC_SERVER)).await;
+    matches!(connected, Ok(Ok(_)))
 }
 
 /// Looks at the app, and only visits its public address when `visits`.
@@ -452,6 +474,21 @@ mod tests {
         checkup.finish(Some(Health::App), Provider::Ngrok);
         soon(&mut checkup);
         assert_eq!(checkup.start(), Some(true), "to know when it is back");
+    }
+
+    #[test]
+    fn is_patient_after_waking() {
+        let mut checkup = Checkup::new();
+        checkup.finish(Some(Health::Works), Provider::Ngrok);
+        checkup.wake();
+        assert_eq!((checkup.health, checkup.start()), (None, Some(true)));
+        for _ in 0..3 {
+            assert_eq!(checkup.finish(Some(Health::Tunnel), Provider::Ngrok), None);
+        }
+        assert_eq!(checkup.health, None);
+        checkup.patient_until = Instant::now();
+        let change = checkup.finish(Some(Health::Tunnel), Provider::Ngrok);
+        assert!(matches!(change, Some(Change::Down(_))));
     }
 
     #[test]

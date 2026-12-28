@@ -64,6 +64,11 @@ El panel hace lo mismo que la terminal: apps agrupadas por máquina, cada una co
   visita por una clave: no llega a la app ni cuenta como tráfico. Con ngrok la visita es cada 30 minutos, para no gastar la cuota de
   su plan gratis. TLS no se revisa, porque el certificado es de la app, ni las direcciones con un inicio de sesión delante. Si el
   DNS del equipo no conoce el nombre, pregunta a 1.1.1.1.
+- **Suspensión y cortes:** con el equipo dormido nada responde. Al despertar, LocalRun lo nota en un segundo, revisa todas las
+  direcciones y espera 30 segundos antes de dar una por caída, porque los proveedores suelen reconectarse solos. Reabre el túnel
+  cuyo programa se cerró, y también el que sigue abierto pero no responde, si conserva su dirección o es de Pinggy, que no se
+  reconecta. Una dirección aleatoria de Cloudflare que falla no se cambia, porque rompería los enlaces compartidos. Sin internet
+  espera, y tras diez intentos fallidos se rinde. No renueva los 60 minutos gratuitos de Pinggy.
 - **Proveedores:** una o más cuentas de Cloudflare, cada una con un token. Una app puede tener una dirección fija en un dominio
   de esas cuentas. LocalRun nunca reemplaza un registro DNS que no creó, y al soltar una dirección borra solo su registro y su
   túnel. Los tokens quedan en un archivo que solo el usuario puede leer.

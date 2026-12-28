@@ -27,7 +27,8 @@
     "failed": "No se pudo publicar.",
     "private": "No es pública",
     "stopped": "Detenida",
-    "privateHost": "No es pública: {host}"
+    "privateHost": "No es pública: {host}",
+    "reopening": "Reconectando…"
   },
   "details": {
     "publish": "Publicar",
@@ -59,7 +60,8 @@
     "lost": "El túnel se cerró solo",
     "byAgent": "por un agente",
     "down": "Dejó de funcionar",
-    "up": "Volvió a funcionar"
+    "up": "Volvió a funcionar",
+    "reopened": "Reconectada"
   },
   "activity": {
     "empty": "Aún no hay nada. Aquí verás los túneles que se abren y se cierran."

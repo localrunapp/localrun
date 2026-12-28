@@ -1,6 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use localrun_core::{AppView, Cloudflared, Engine, Event, Usage};
+mod agents;
+
+use std::sync::Arc;
+
+use agents::Agents;
+use localrun_core::{AccountView, AppView, Cloudflared, Engine, Event, Traffic, Usage, Who};
+use localrun_mcp::Approvals;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, RunEvent, State, WindowEvent};
@@ -14,31 +20,67 @@ const HIDDEN: &str = "--hidden";
 type Answer<T> = Result<T, String>;
 
 #[tauri::command]
-async fn apps(engine: State<'_, Engine>) -> Answer<Vec<AppView>> {
+async fn apps(engine: State<'_, Arc<Engine>>) -> Answer<Vec<AppView>> {
     Ok(engine.apps().await)
 }
 
 /// Publishes the app and copies its address. Answers whether it was copied.
 #[tauri::command]
-async fn publish(engine: State<'_, Engine>, port: u16) -> Answer<bool> {
-    let url = engine.publish(port).await?;
+async fn publish(engine: State<'_, Arc<Engine>>, port: u16) -> Answer<bool> {
+    let url = engine.publish(port, Who::User).await?;
     Ok(copy(&url).is_ok())
 }
 
 #[tauri::command]
-async fn unpublish(engine: State<'_, Engine>, port: u16) -> Answer<()> {
-    engine.unpublish(port).await;
+async fn unpublish(engine: State<'_, Arc<Engine>>, port: u16) -> Answer<()> {
+    engine.unpublish(port, Who::User).await;
     Ok(())
 }
 
 #[tauri::command]
-fn events(engine: State<'_, Engine>) -> Vec<Event> {
+fn events(engine: State<'_, Arc<Engine>>) -> Vec<Event> {
     engine.events()
 }
 
 #[tauri::command]
-fn usage(engine: State<'_, Engine>, port: u16) -> Option<Usage> {
+fn usage(engine: State<'_, Arc<Engine>>, port: u16) -> Option<Usage> {
     engine.usage(port)
+}
+
+#[tauri::command]
+fn traffic(engine: State<'_, Arc<Engine>>, port: u16) -> Traffic {
+    engine.traffic(port)
+}
+
+#[tauri::command]
+fn accounts(engine: State<'_, Arc<Engine>>) -> Vec<AccountView> {
+    engine.accounts()
+}
+
+#[tauri::command]
+async fn add_account(engine: State<'_, Arc<Engine>>, token: String) -> Answer<AccountView> {
+    engine.add_account(&token).await
+}
+
+/// Answers the addresses that are still in the account.
+#[tauri::command]
+async fn remove_account(engine: State<'_, Arc<Engine>>, id: String) -> Answer<Vec<String>> {
+    engine.remove_account(&id).await
+}
+
+#[tauri::command]
+async fn assign_address(
+    engine: State<'_, Arc<Engine>>,
+    port: u16,
+    name: String,
+    domain: String,
+) -> Answer<String> {
+    engine.assign(port, &name, &domain).await
+}
+
+#[tauri::command]
+async fn release_address(engine: State<'_, Arc<Engine>>, port: u16) -> Answer<()> {
+    engine.release(port).await
 }
 
 #[tauri::command]
@@ -65,7 +107,7 @@ fn open_url(handle: AppHandle, url: &str) -> Answer<()> {
 }
 
 #[tauri::command]
-fn open_folder(handle: AppHandle, engine: State<'_, Engine>, port: u16) -> Answer<()> {
+fn open_folder(handle: AppHandle, engine: State<'_, Arc<Engine>>, port: u16) -> Answer<()> {
     let folder = engine.folder(port).ok_or("The app is not running")?;
     handle
         .opener()
@@ -132,6 +174,18 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             }
         })
         .build(app)?;
+    let engine = Arc::new(Engine::load());
+    let handle = app.handle().clone();
+    let approvals = Arc::new(Approvals::new(move || {
+        let shown = handle.clone();
+        let _ = handle.run_on_main_thread(move || show(&shown));
+    }));
+    let agents = Agents::load(engine.clone(), approvals)?;
+    app.manage(engine);
+    app.manage(agents);
+    let handle = app.handle().clone();
+    tauri::async_runtime::spawn(async move { handle.state::<Agents>().restore().await });
+
     if std::env::args().any(|argument| argument == HIDDEN) {
         hide(app.handle());
     }
@@ -148,13 +202,23 @@ fn main() {
             Some(vec![HIDDEN]),
         ))
         .plugin(tauri_plugin_opener::init())
-        .manage(Engine::default())
         .invoke_handler(tauri::generate_handler![
             apps,
             publish,
             unpublish,
             events,
             usage,
+            traffic,
+            accounts,
+            add_account,
+            remove_account,
+            assign_address,
+            release_address,
+            agents::agents,
+            agents::set_agents_enabled,
+            agents::renew_agents_token,
+            agents::approvals,
+            agents::answer_approval,
             cloudflared,
             copy,
             open_url,
@@ -173,7 +237,7 @@ fn main() {
         .expect("LocalRun could not start")
         .run(|handle, event| match event {
             RunEvent::Exit => {
-                tauri::async_runtime::block_on(handle.state::<Engine>().close_all());
+                tauri::async_runtime::block_on(handle.state::<Arc<Engine>>().close_all());
             }
             #[cfg(target_os = "macos")]
             RunEvent::Reopen { .. } => show(handle),

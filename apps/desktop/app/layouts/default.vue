@@ -1,11 +1,15 @@
 <script setup lang="ts">
 const { t } = useI18n()
+const route = useRoute()
 const { published } = useApps()
 useRefresh()
 
+const isCurrent = (path: string) => route.path === path || (path === '/' && route.path.startsWith('/apps/'))
 const items = computed(() => [
   { to: '/', label: t('nav.apps'), icon: 'i-lucide-layout-list', count: published.value.length },
   { to: '/activity', label: t('nav.activity'), icon: 'i-lucide-history' },
+  { to: '/providers', label: t('nav.providers'), icon: 'i-lucide-globe' },
+  { to: '/mcp', label: 'MCP', icon: 'i-lucide-bot' },
   { to: '/settings', label: t('nav.settings'), icon: 'i-lucide-settings' },
 ])
 </script>
@@ -21,7 +25,7 @@ const items = computed(() => [
         <NuxtLink
           v-for="item in items" :key="item.to" :to="item.to" draggable="false"
           class="flex items-center gap-3 rounded-md px-3 py-2 font-medium text-toned hover:bg-accented focus-visible:outline-2 focus-visible:outline-primary"
-          exact-active-class="bg-inverted! text-inverted!"
+          :class="{ 'bg-inverted! text-inverted!': isCurrent(item.to) }"
         >
           <UIcon :name="item.icon" class="size-5" />
           {{ item.label }}
@@ -32,5 +36,6 @@ const items = computed(() => [
     <main class="relative min-h-0">
       <slot />
     </main>
+    <ApprovalDialog />
   </div>
 </template>

@@ -3,13 +3,11 @@ const { t } = useI18n()
 const { apps, published } = useApps()
 
 const search = ref('')
-const selectedPort = ref<number>()
 
 const shown = computed(() => {
   const text = search.value.trim().toLowerCase()
   return (apps.value ?? []).filter(app => `${app.name} ${app.port} ${app.runs_on}`.toLowerCase().includes(text))
 })
-const selected = computed(() => apps.value?.find(app => app.port === selectedPort.value))
 </script>
 
 <template>
@@ -27,14 +25,12 @@ const selected = computed(() => apps.value?.find(app => app.port === selectedPor
 
     <div class="min-h-0 flex-1 overflow-y-auto">
       <ul v-if="shown.length">
-        <AppRow v-for="app in shown" :key="app.port" :app="app" @select="selectedPort = app.port" />
+        <AppRow v-for="app in shown" :key="app.port" :app="app" />
       </ul>
       <div v-else-if="apps" class="w-1/2 border-t border-accented px-6 py-10">
         <p class="text-lg font-bold text-highlighted">{{ search ? t('apps.noMatch') : t('apps.empty') }}</p>
         <p v-if="!search" class="mt-1 text-toned">{{ t('apps.emptyText') }}</p>
       </div>
     </div>
-
-    <AppDetails v-if="selected" :key="selected.port" :app="selected" @close="selectedPort = undefined" />
   </div>
 </template>

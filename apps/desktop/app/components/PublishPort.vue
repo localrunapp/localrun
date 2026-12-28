@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { t } = useI18n()
+const errorText = useErrorText()
 const { apps, publish, failures } = useApps()
 
 const open = ref(false)
@@ -26,7 +27,7 @@ async function submit() {
     port.value = ''
   }
   else {
-    error.value = failures.value[number] ?? ''
+    error.value = errorText(failures.value[number] ?? '')
   }
 }
 </script>

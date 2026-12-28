@@ -2,7 +2,8 @@
   "nav": {
     "apps": "Apps",
     "activity": "Activity",
-    "settings": "Settings"
+    "settings": "Settings",
+    "providers": "Providers"
   },
   "apps": {
     "search": "Search",
@@ -23,23 +24,23 @@
     "opening": "Opening the tunnel…",
     "failed": "Could not publish it.",
     "private": "Not public",
-    "stopped": "Stopped"
+    "stopped": "Stopped",
+    "privateHost": "Not public: {host}"
   },
   "details": {
-    "address": "Public address",
-    "private": "Only this machine can open it.",
     "publish": "Publish",
     "unpublish": "Close the tunnel",
     "open": "Open",
     "openLocal": "Open locally",
-    "app": "App",
     "image": "Image",
     "program": "Program",
     "folder": "Folder",
     "process": "Process",
     "memory": "Memory",
     "cpu": "CPU",
-    "openFolder": "Open folder"
+    "openFolder": "Open folder",
+    "back": "Back to the apps",
+    "gone": "No app answers on port {port} now."
   },
   "port": {
     "action": "Another port",
@@ -53,14 +54,16 @@
     "published": "Published",
     "closed": "Closed",
     "failed": "Could not open",
-    "lost": "The tunnel closed by itself"
+    "lost": "The tunnel closed by itself",
+    "byAgent": "by an agent"
   },
   "activity": {
     "empty": "Nothing yet. Tunnels that open and close will show up here."
   },
   "copy": {
     "done": "Copied",
-    "failed": "Could not copy"
+    "failed": "Could not copy",
+    "code": "Copy"
   },
   "settings": {
     "general": "General",
@@ -72,9 +75,102 @@
     "light": "Light",
     "dark": "Dark",
     "language": "Language",
-    "ready": "Ready to open tunnels.",
-    "missing": "cloudflared is missing. Install it to publish apps:",
-    "copyCommand": "Copy command",
     "version": "Version"
+  },
+  "address": {
+    "random": "Random (trycloudflare.com)",
+    "domain": "Address",
+    "name": "Name",
+    "placeholder": "shop",
+    "save": "Save",
+    "noAccounts": "It will get a random address each time. To keep the same one,",
+    "connect": "connect your domain"
+  },
+  "traffic": {
+    "requests": "Requests",
+    "visitors": "Visitors",
+    "time": "Average time",
+    "sent": "Data sent",
+    "errors": "Errors",
+    "lastHour": "No requests in the last hour | {count} request in the last hour | {count} requests in the last hour",
+    "requestCount": "no requests | {count} request | {count} requests",
+    "minutesAgo": "{count} minute ago | {count} minutes ago",
+    "now": "now",
+    "highest": "Highest: {count} in a minute",
+    "paths": "Paths",
+    "countries": "Countries",
+    "devices": "Devices",
+    "statuses": "Answers",
+    "phone": "Phones",
+    "computer": "Computers",
+    "program": "Programs",
+    "recent": "Latest requests",
+    "at": "Time",
+    "method": "Method",
+    "path": "Path",
+    "status": "Answer",
+    "empty": "No traffic yet",
+    "emptyLive": "Open the public address, and the visits will show up here.",
+    "emptyPrivate": "Publish the app to see who visits it. LocalRun counts what comes through the tunnel, not what you open on this computer.",
+    "unknown": "Unknown",
+    "since": "Counted since you opened LocalRun."
+  },
+  "providers": {
+    "empty": "Use your own domain",
+    "emptyText": "Connect your Cloudflare account and give each app an address that does not change, such as shop.your-domain.com.",
+    "quick": "Without an account",
+    "ready": "Random addresses, ready to use.",
+    "missing": "cloudflared is missing. Install it to publish apps:",
+    "remove": "Disconnect",
+    "cancel": "Cancel",
+    "removeTitle": "Disconnect {name}?",
+    "removeText": "LocalRun forgets the token, and deletes from Cloudflare the addresses that it created.",
+    "left": "Delete these addresses in Cloudflare yourself"
+  },
+  "connect": {
+    "action": "Connect account",
+    "title": "Connect Cloudflare",
+    "text": "For apps with an address in your own domains.",
+    "create": "Create a token with these permissions:",
+    "openPage": "Create it in Cloudflare",
+    "token": "Token",
+    "stored": "It is kept on this computer, in a file that only your user can read.",
+    "submit": "Connect"
+  },
+  "mcp": {
+    "enable": "Let AI agents use LocalRun",
+    "enableText": "Only from this computer, and with a token.",
+    "connect": "Connect your agent",
+    "terminal": "Run it in the terminal:",
+    "renew": "Change the token",
+    "renewText": "The agents you connected will need the new one.",
+    "renewed": "Token changed",
+    "tools": "What they can do",
+    "asks": "Asks you first",
+    "list_apps": "See the apps and their addresses",
+    "app_traffic": "See the traffic of an app",
+    "unpublish_app": "Close a public address",
+    "publish_app": "Publish an app on the internet"
+  },
+  "approval": {
+    "title": "An agent wants to publish {app}",
+    "text": "Anyone with the address will be able to open it.",
+    "random": "random address",
+    "deny": "Do not publish"
+  },
+  "error": {
+    "missing": "cloudflared is missing. On a Mac: brew install cloudflared",
+    "slow": "Cloudflare took too long to answer. Try again.",
+    "offline": "There is no connection with Cloudflare.",
+    "noApp": "No app answers on port {port}.",
+    "portBusy": "Another program uses port {port}.",
+    "notToken": "That is not a Cloudflare token.",
+    "badToken": "Cloudflare does not accept that token.",
+    "noDomains": "That token does not see any domain. It needs the permission Zone: Read.",
+    "permission": "That token needs the permission {permission}.",
+    "taken": "{host} is already in use in Cloudflare. Choose another name.",
+    "repeated": "{host} is already the address of port {port}.",
+    "inUse": "{host} is public. Close its tunnel first.",
+    "badName": "Use only letters, numbers and hyphens."
   }
 }

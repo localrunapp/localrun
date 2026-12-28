@@ -12,8 +12,10 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 arboard.workspace = true
 localrun-core.workspace = true
+localrun-mcp.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+tokio.workspace = true
 tauri = { version = "2", features = ["image-png", "tray-icon"] }
 tauri-plugin-autostart = "2"
 tauri-plugin-opener = "2"

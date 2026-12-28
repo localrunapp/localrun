@@ -16,6 +16,9 @@
   --color-signal-800: #22546a;
   --color-signal-900: #1f4557;
   --color-signal-950: #142d3a;
+
+  /* Commands, dark in both themes */
+  --color-ink: #191a1e;
 }
 
 @font-face {

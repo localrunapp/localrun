@@ -13,6 +13,7 @@ use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
 use tokio::time::timeout;
 
+use crate::accounts::Route;
 use crate::{dns, programs};
 
 const OPEN_TIMEOUT: Duration = Duration::from_secs(40);
@@ -49,21 +50,32 @@ pub struct Tunnel {
 }
 
 impl Tunnel {
+    /// Opens a tunnel with a random address, without an account.
     pub async fn open(app: SocketAddr) -> Result<Self, String> {
-        let program = programs::find("cloudflared").ok_or(MISSING)?;
-        let config = empty_config().map_err(|error| error.to_string())?;
-        let mut child = guarded(&program)
-            .args([
-                "tunnel",
-                "--no-autoupdate",
-                "--grace-period",
-                "1s",
-                "--config",
-            ])
-            .arg(config)
+        let mut command = cloudflared_tunnel()?;
+        command
             // Development servers reject requests for addresses they do not know
             .args(["--http-host-header", &format!("localhost:{}", app.port())])
-            .args(["--url", &format!("http://{app}")])
+            .args(["--url", &format!("http://{app}")]);
+        Self::start(command, None, dns::QUICK_TUNNELS).await
+    }
+
+    /// Opens the tunnel of a fixed address.
+    pub(crate) async fn open_route(route: Route) -> Result<Self, String> {
+        let mut command = cloudflared_tunnel()?;
+        // Not as an argument, because other programs can read those
+        command.arg("run").env("TUNNEL_TOKEN", &route.token);
+        let url = format!("https://{}", route.host);
+        let name_server = route.name_server.as_deref().unwrap_or(dns::QUICK_TUNNELS);
+        Self::start(command, Some(url), name_server).await
+    }
+
+    async fn start(
+        mut command: Command,
+        url: Option<String>,
+        name_server: &str,
+    ) -> Result<Self, String> {
+        let mut child = command
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
             .stderr(Stdio::piped())
@@ -72,12 +84,12 @@ impl Tunnel {
             .map_err(|error| format!("cloudflared did not start: {error}"))?;
         let stderr = child.stderr.take().ok_or("cloudflared has no output")?;
         let mut lines = BufReader::new(stderr).lines();
-        let url = timeout(OPEN_TIMEOUT, wait_until_open(&mut lines))
+        let url = timeout(OPEN_TIMEOUT, wait_until_open(&mut lines, url))
             .await
             .map_err(|_| "Cloudflare took too long to answer".to_string())??;
 
         if let Some(host) = url.strip_prefix("https://") {
-            dns::wait_until_known(host, NAME_TIMEOUT).await;
+            dns::wait_until_known(host, name_server, NAME_TIMEOUT).await;
         }
 
         let alive = Arc::new(AtomicBool::new(true));
@@ -101,6 +113,22 @@ impl Tunnel {
         }
         let _ = self.task.await;
     }
+}
+
+fn cloudflared_tunnel() -> Result<Command, String> {
+    let program = programs::find("cloudflared").ok_or(MISSING)?;
+    let config = empty_config().map_err(|error| error.to_string())?;
+    let mut command = guarded(&program);
+    command
+        .args([
+            "tunnel",
+            "--no-autoupdate",
+            "--grace-period",
+            "1s",
+            "--config",
+        ])
+        .arg(config);
+    Ok(command)
 }
 
 /// Runs a program that must not outlive LocalRun, even if LocalRun crashes: its input closes with us, and then the shell stops it.
@@ -150,8 +178,11 @@ fn empty_config() -> io::Result<PathBuf> {
     Ok(path)
 }
 
-async fn wait_until_open(lines: &mut Lines<BufReader<ChildStderr>>) -> Result<String, String> {
-    let mut url = None;
+/// Waits for the first connection, and reads the address when it is not known.
+async fn wait_until_open(
+    lines: &mut Lines<BufReader<ChildStderr>>,
+    mut url: Option<String>,
+) -> Result<String, String> {
     let mut last_error = None;
     while let Ok(Some(line)) = lines.next_line().await {
         if url.is_none() {

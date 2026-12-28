@@ -2,7 +2,8 @@
   "nav": {
     "apps": "Apps",
     "activity": "Actividad",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "providers": "Proveedores"
   },
   "apps": {
     "search": "Buscar",
@@ -23,23 +24,23 @@
     "opening": "Abriendo el túnel…",
     "failed": "No se pudo publicar.",
     "private": "No es pública",
-    "stopped": "Detenida"
+    "stopped": "Detenida",
+    "privateHost": "No es pública: {host}"
   },
   "details": {
-    "address": "Dirección pública",
-    "private": "Solo se puede abrir en este equipo.",
     "publish": "Publicar",
     "unpublish": "Cerrar el túnel",
     "open": "Abrir",
     "openLocal": "Abrir en local",
-    "app": "App",
     "image": "Imagen",
     "program": "Programa",
     "folder": "Carpeta",
     "process": "Proceso",
     "memory": "Memoria",
     "cpu": "CPU",
-    "openFolder": "Abrir carpeta"
+    "openFolder": "Abrir carpeta",
+    "back": "Volver a las apps",
+    "gone": "Ninguna app responde ahora en el puerto {port}."
   },
   "port": {
     "action": "Otro puerto",
@@ -53,14 +54,16 @@
     "published": "Publicada",
     "closed": "Cerrada",
     "failed": "No se pudo abrir",
-    "lost": "El túnel se cerró solo"
+    "lost": "El túnel se cerró solo",
+    "byAgent": "por un agente"
   },
   "activity": {
     "empty": "Aún no hay nada. Aquí verás los túneles que se abren y se cierran."
   },
   "copy": {
     "done": "Copiado",
-    "failed": "No se pudo copiar"
+    "failed": "No se pudo copiar",
+    "code": "Copiar"
   },
   "settings": {
     "general": "General",
@@ -72,9 +75,102 @@
     "light": "Claro",
     "dark": "Oscuro",
     "language": "Idioma",
-    "ready": "Listo para abrir túneles.",
-    "missing": "Falta cloudflared. Instálalo para publicar apps:",
-    "copyCommand": "Copiar comando",
     "version": "Versión"
+  },
+  "address": {
+    "random": "Aleatoria (trycloudflare.com)",
+    "domain": "Dirección",
+    "name": "Nombre",
+    "placeholder": "tienda",
+    "save": "Guardar",
+    "noAccounts": "Cada vez tendrá una dirección aleatoria. Para usar siempre la misma,",
+    "connect": "conecta tu dominio"
+  },
+  "traffic": {
+    "requests": "Peticiones",
+    "visitors": "Visitantes",
+    "time": "Tiempo medio",
+    "sent": "Datos enviados",
+    "errors": "Errores",
+    "lastHour": "Sin peticiones en la última hora | {count} petición en la última hora | {count} peticiones en la última hora",
+    "requestCount": "sin peticiones | {count} petición | {count} peticiones",
+    "minutesAgo": "hace {count} minuto | hace {count} minutos",
+    "now": "ahora",
+    "highest": "Máximo: {count} en un minuto",
+    "paths": "Rutas",
+    "countries": "Países",
+    "devices": "Dispositivos",
+    "statuses": "Respuestas",
+    "phone": "Teléfonos",
+    "computer": "Computadores",
+    "program": "Programas",
+    "recent": "Últimas peticiones",
+    "at": "Hora",
+    "method": "Método",
+    "path": "Ruta",
+    "status": "Respuesta",
+    "empty": "Aún no hay tráfico",
+    "emptyLive": "Abre la dirección pública y aquí verás las visitas.",
+    "emptyPrivate": "Publica la app para ver quién la visita. LocalRun cuenta lo que llega por el túnel, no lo que abres en este equipo.",
+    "unknown": "Desconocido",
+    "since": "Se cuenta desde que abriste LocalRun."
+  },
+  "providers": {
+    "empty": "Usa tu propio dominio",
+    "emptyText": "Conecta tu cuenta de Cloudflare y dale a cada app una dirección que no cambia, como tienda.tu-dominio.com.",
+    "quick": "Sin cuenta",
+    "ready": "Direcciones aleatorias, listas para usar.",
+    "missing": "Falta cloudflared. Instálalo para publicar apps:",
+    "remove": "Desconectar",
+    "cancel": "Cancelar",
+    "removeTitle": "¿Desconectar {name}?",
+    "removeText": "LocalRun olvida el token y borra de Cloudflare las direcciones que creó.",
+    "left": "Borra tú estas direcciones en Cloudflare"
+  },
+  "connect": {
+    "action": "Conectar cuenta",
+    "title": "Conectar Cloudflare",
+    "text": "Para apps con una dirección en tus propios dominios.",
+    "create": "Crea un token con estos permisos:",
+    "openPage": "Crearlo en Cloudflare",
+    "token": "Token",
+    "stored": "Se guarda en este equipo, en un archivo que solo tu usuario puede leer.",
+    "submit": "Conectar"
+  },
+  "mcp": {
+    "enable": "Permitir que agentes de IA usen LocalRun",
+    "enableText": "Solo desde este equipo y con un token.",
+    "connect": "Conecta tu agente",
+    "terminal": "Ejecútalo en la terminal:",
+    "renew": "Cambiar el token",
+    "renewText": "Los agentes que conectaste necesitarán el nuevo.",
+    "renewed": "Token cambiado",
+    "tools": "Qué pueden hacer",
+    "asks": "Te pregunta antes",
+    "list_apps": "Ver las apps y sus direcciones",
+    "app_traffic": "Ver el tráfico de una app",
+    "unpublish_app": "Cerrar una dirección pública",
+    "publish_app": "Publicar una app en internet"
+  },
+  "approval": {
+    "title": "Un agente quiere publicar {app}",
+    "text": "Cualquiera con la dirección podrá abrirla.",
+    "random": "dirección aleatoria",
+    "deny": "No publicar"
+  },
+  "error": {
+    "missing": "Falta cloudflared. En un Mac: brew install cloudflared",
+    "slow": "Cloudflare tardó demasiado en responder. Inténtalo de nuevo.",
+    "offline": "No hay conexión con Cloudflare.",
+    "noApp": "Ninguna app responde en el puerto {port}.",
+    "portBusy": "Otro programa usa el puerto {port}.",
+    "notToken": "Eso no es un token de Cloudflare.",
+    "badToken": "Cloudflare no acepta ese token.",
+    "noDomains": "Ese token no ve ningún dominio. Le falta el permiso Zone: Read.",
+    "permission": "A ese token le falta el permiso {permission}.",
+    "taken": "{host} ya está en uso en Cloudflare. Elige otro nombre.",
+    "repeated": "{host} ya es la dirección del puerto {port}.",
+    "inUse": "{host} está pública. Cierra su túnel primero.",
+    "badName": "Usa solo letras, números y guiones."
   }
 }

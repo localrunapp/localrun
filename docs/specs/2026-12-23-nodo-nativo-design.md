@@ -24,7 +24,7 @@ quién puede entrar.
 
 | Sistema | Cómo se instala | Qué se ve |
 |---|---|---|
-| Mac | App `.dmg` | Ventana completa con barra lateral (apps, detalle, actividad y ajustes); la barra de menú es solo el acceso rápido |
+| Mac | App `.dmg` | Ventana completa con barra lateral (apps, actividad, proveedores, MCP y ajustes); la barra de menú es solo el acceso rápido |
 | Servidor Linux | Una línea en la terminal, o desde la app por SSH | Se administra desde la app o el panel web |
 | Linux de escritorio | La misma app | Bandeja del sistema y panel |
 | Windows | Instalador | Bandeja del sistema y panel |
@@ -55,12 +55,21 @@ El panel hace lo mismo que la terminal: apps agrupadas por máquina, cada una co
 - **Internet:** `cloudflared` como proceso vigilado, que LocalRun descarga y verifica; Pinggy por SSH desde Rust. Todo pasa por un
   proxy propio (contraseña y métricas). Si LocalRun muere, `cloudflared` se cierra con él. La dirección se entrega cuando ya existe
   en internet, no antes: abrirla muy pronto hace que el equipo recuerde que no existe.
+- **Tráfico:** el proxy está entre `cloudflared` y la app, y cuenta peticiones, visitantes, errores, tiempos, rutas, países y
+  dispositivos. Queda en memoria, por puerto y desde que se abrió LocalRun. No guarda los parámetros de las direcciones, que suelen
+  traer secretos.
+- **Proveedores:** una o más cuentas de Cloudflare, cada una con un token. Una app puede tener una dirección fija en un dominio
+  de esas cuentas. LocalRun nunca reemplaza un registro DNS que no creó, y al soltar una dirección borra solo su registro y su
+  túnel. Los tokens quedan en un archivo que solo el usuario puede leer.
 - **Mi red:** el nodo anuncia `nombre.local` y reenvía a la app. Va sin HTTPS. Usa el puerto 80 si está libre; si no, otro.
 - **Unión:** los nodos se descubren en la red y se unen con un código de un solo uso que vence. Una máquina de otra ubicación se
   agrega con su dirección de Tailscale; no construimos una VPN.
 - **Datos:** SQLite en la carpeta del usuario. Corre como servicio del sistema, con el usuario, no como administrador.
 
 ## MCP
+
+Hoy lo sirve la app, por HTTP en `127.0.0.1:47474`, con token y apagado de fábrica. Tiene `list_apps`, `app_traffic`,
+`unpublish_app` y `publish_app`; esta última espera la aprobación en LocalRun. La tabla describe el objetivo.
 
 El agente se conecta a un solo nodo y alcanza las máquinas que ese nodo administra. Transporte: stdio con `localrun mcp`, y HTTP con
 token para agentes remotos.
@@ -135,5 +144,4 @@ Catálogo de apps, VPN propia y permisos entre varias personas.
 ## Por resolver
 
 - En Windows, cómo cerrar `cloudflared` si LocalRun muere de golpe.
-- Dominio propio con direcciones fijas: en qué etapa entra.
 - Plan de pago: qué incluye con este modelo.

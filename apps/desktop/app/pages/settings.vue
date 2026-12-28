@@ -5,8 +5,6 @@ import type { Language } from '~/composables/usePreferences'
 
 type Theme = 'system' | 'light' | 'dark'
 
-const INSTALL_COMMAND = 'brew install cloudflared'
-
 const { t, locales } = useI18n()
 const colorMode = useColorMode()
 const { language, setLanguage } = usePreferences()
@@ -14,7 +12,6 @@ const toast = useToast()
 
 const opensAtLogin = ref(false)
 const version = ref('')
-const cloudflared = ref<{ path: string, version: string | null } | null>()
 
 const theme = computed({
   get: () => colorMode.preference as Theme,
@@ -34,9 +31,8 @@ async function changeOpensAtLogin(enabled: boolean) {
 }
 
 onMounted(async () => {
-  [opensAtLogin.value, cloudflared.value, version.value] = await Promise.all([
+  [opensAtLogin.value, version.value] = await Promise.all([
     invoke<boolean>('opens_at_login'),
-    invoke<{ path: string, version: string | null } | null>('cloudflared'),
     getVersion(),
   ])
 })
@@ -60,20 +56,6 @@ onMounted(async () => {
             <UFormField :label="t('settings.language')">
               <USelect :model-value="language" :items="languages" class="w-48" @update:model-value="setLanguage" />
             </UFormField>
-          </div>
-        </div>
-      </section>
-      <section class="grid max-w-3xl grid-cols-[11rem_1fr] gap-6 border-b border-accented py-7">
-        <h2 class="font-bold text-highlighted">Cloudflare</h2>
-        <div v-if="cloudflared">
-          <p class="text-highlighted">{{ t('settings.ready') }}</p>
-          <p class="mt-1 font-mono text-sm text-toned" data-selectable>{{ cloudflared.path }} {{ cloudflared.version }}</p>
-        </div>
-        <div v-else-if="cloudflared === null">
-          <p class="text-highlighted">{{ t('settings.missing') }}</p>
-          <div class="mt-3 flex max-w-md items-center justify-between rounded-md bg-[#2e3035] py-1 pl-4 pr-1 text-white">
-            <code class="text-sm">{{ INSTALL_COMMAND }}</code>
-            <CopyButton :text="INSTALL_COMMAND" :label="t('settings.copyCommand')" class="text-white hover:bg-white/15" />
           </div>
         </div>
       </section>

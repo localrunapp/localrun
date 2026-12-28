@@ -10,6 +10,8 @@ export interface App {
   running: boolean
   visibility: 'private' | 'opening' | 'internet'
   url: string | null
+  /** The address of its own that it has in an account. */
+  host: string | null
   published_at: number | null
 }
 
@@ -17,6 +19,7 @@ export interface TunnelEvent {
   id: number
   at: number
   kind: 'published' | 'closed' | 'failed' | 'lost'
+  who: 'user' | 'agent'
   app: string
   port: number
   detail: string | null

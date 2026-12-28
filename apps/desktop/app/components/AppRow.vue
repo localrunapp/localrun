@@ -2,9 +2,9 @@
 import { invoke } from '@tauri-apps/api/core'
 
 const { app } = defineProps<{ app: App }>()
-defineEmits<{ select: [] }>()
 
 const { t } = useI18n()
+const errorText = useErrorText()
 const { failures, publish, unpublish } = useApps()
 
 const live = computed(() => app.visibility === 'internet')
@@ -25,11 +25,10 @@ const actionClass = 'text-on-internet hover:bg-on-internet/10 active:bg-on-inter
         :aria-label="t('app.toggle', { name: app.name })"
         @update:model-value="value => value ? publish(app.port) : unpublish(app.port)"
       />
-      <button
-        type="button"
+      <NuxtLink
+        :to="`/apps/${app.port}`" draggable="false"
         class="group ml-4 min-w-0 text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         :aria-label="t('app.details', { name: app.name })"
-        @click="$emit('select')"
       >
         <span class="block truncate font-bold text-highlighted group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{{ app.name }}</span>
         <span class="flex items-center gap-1.5 text-sm text-toned">
@@ -37,7 +36,7 @@ const actionClass = 'text-on-internet hover:bg-on-internet/10 active:bg-on-inter
           <span class="truncate font-mono">localhost:{{ app.port }}</span>
           <span v-if="!app.running" class="shrink-0 font-medium text-error">{{ t('app.stopped') }}</span>
         </span>
-      </button>
+      </NuxtLink>
       <div
         class="wire ml-5 min-w-6 flex-1"
         :class="live || opening ? 'text-primary' : 'text-(--ui-border-accented)'"
@@ -70,9 +69,9 @@ const actionClass = 'text-on-internet hover:bg-on-internet/10 active:bg-on-inter
         <p class="pl-4">{{ t('app.opening') }}</p>
       </template>
       <p v-else-if="failure" class="line-clamp-3 pl-6 text-sm [overflow-wrap:anywhere]">
-        <strong>{{ t('app.failed') }}</strong> {{ failure }}
+        <strong>{{ t('app.failed') }}</strong> {{ errorText(failure) }}
       </p>
-      <p v-else class="pl-6 text-internet-soft">{{ t('app.private') }}</p>
+      <p v-else class="pl-6 text-internet-soft [overflow-wrap:anywhere]">{{ app.host ? t('app.privateHost', { host: app.host }) : t('app.private') }}</p>
     </div>
   </li>
 </template>

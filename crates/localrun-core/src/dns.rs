@@ -6,23 +6,27 @@ use tokio::time::{sleep, timeout};
 
 /// The server that knows the names of quick tunnels first. Asking the one of the user too early would make it remember that the
 /// name does not exist.
-const NAME_SERVER: (&str, u16) = ("kevin.ns.cloudflare.com", 53);
+pub const QUICK_TUNNELS: &str = "kevin.ns.cloudflare.com";
+const PORT: u16 = 53;
 const ANSWER_TIMEOUT: Duration = Duration::from_secs(1);
 const RETRY_EVERY: Duration = Duration::from_millis(500);
 const QUERY_ID: [u8; 2] = [0x4c, 0x52];
 
 /// Waits until the name exists, or until `limit` when it cannot be known.
-pub async fn wait_until_known(host: &str, limit: Duration) {
+pub async fn wait_until_known(host: &str, name_server: &str, limit: Duration) {
     let known = async {
-        while !matches!(timeout(ANSWER_TIMEOUT, exists(host)).await, Ok(Ok(true))) {
+        while !matches!(
+            timeout(ANSWER_TIMEOUT, exists(host, name_server)).await,
+            Ok(Ok(true))
+        ) {
             sleep(RETRY_EVERY).await;
         }
     };
     let _ = timeout(limit, known).await;
 }
 
-async fn exists(host: &str) -> io::Result<bool> {
-    let server = lookup_host(NAME_SERVER)
+async fn exists(host: &str, name_server: &str) -> io::Result<bool> {
+    let server = lookup_host((name_server, PORT))
         .await?
         .find(|address| address.is_ipv4())
         .ok_or(io::ErrorKind::NotFound)?;

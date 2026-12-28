@@ -1,0 +1,19 @@
+[package]
+name = "localrun-mcp"
+description = "Lets AI agents see the apps of LocalRun and ask to publish them"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+repository.workspace = true
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+getrandom = "0.3"
+localrun-core.workspace = true
+rmcp = { version = "3.17", features = ["transport-streamable-http-server"] }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+reqwest = { version = "0.13", default-features = false, features = ["json"] }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Copy of app.vue from docus 5.4.0: only ignoredTags changes, so search results do not show the CSS of code blocks.
+// Copy of app.vue from docus 5.4.0 with two changes: ignoredTags, so search results do not show the CSS of code blocks, and the icons.
 import type { ContentNavigationItem, PageCollections } from '@nuxt/content'
 import * as nuxtUiLocales from '@nuxt/ui/locale'
 
@@ -17,7 +17,9 @@ useHead({
     { name: 'viewport', content: 'width=device-width, initial-scale=1' },
   ],
   link: [
-    { rel: 'icon', href: '/favicon.ico' },
+    // The version makes browsers drop the icon they have cached.
+    { rel: 'icon', href: '/favicon.ico?v=2', sizes: '16x16 32x32 48x48 64x64' },
+    { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
   ],
   htmlAttrs: {
     lang,

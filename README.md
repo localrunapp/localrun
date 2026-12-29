@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/assets/icon-dark.png" alt="LocalRun" width="96">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/icon-white.png">
+    <img src="docs/assets/icon-dark.png" alt="LocalRun" width="96">
+  </picture>
 </p>
 
 # LocalRun

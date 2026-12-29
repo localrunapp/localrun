@@ -1,5 +1,7 @@
-The first version of the LocalRun app: it lists what runs on your computer and publishes it with a switch. It does not need Docker.
+LocalRun lists what runs on your computer and publishes it with a switch. It does not need Docker.
 It is an early version, and it will still change.
+
+**New in this version:** the app has a new icon, the white cube of the website. Nothing else changes.
 
 ## Download
 
